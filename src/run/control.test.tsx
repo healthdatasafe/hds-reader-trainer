@@ -2,7 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App';
 import { memoryRunStore } from '@/runs/runStore';
-import { fixtureRecording } from './fixtures';
+import fs from 'node:fs';
+import path from 'node:path';
+import { sha256Hex } from 'hds-reader-ui/session';
+import { FIXTURE_RECORDINGS, fixturePicture, fixtureRecording } from './fixtures';
+import { CARD_CODES } from './questions';
+import { QuestionList } from './QuestionList';
 
 /** The HDS model, faked: the items the synthetic recordings read (no network in tests). */
 vi.mock('hds-lib', async (importOriginal) => {
@@ -112,6 +117,77 @@ describe('replay of a bundled synthetic recording', () => {
     expect(screen.getByTestId('run-phase')).toHaveTextContent('The Reader is busy');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByTestId('run-phase')).toHaveTextContent('Error: reading-failed.'));
+  });
+});
+
+describe('replay preset: the live synthetic handwritten chart', () => {
+  it('replays end to end: cells in the chart, boxes on page 1 of its picture, every question listed', async () => {
+    settings('replay');
+    render(<App hostname='reader-trainer.backloop.dev' store={memoryRunStore()} />);
+    fireEvent.change(screen.getByLabelText('Bundled synthetic recording'), { target: { value: 'live-s-creighton-0003' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Start the read' }));
+    await waitFor(() => expect(screen.getByTestId('run-phase')).toHaveAttribute('data-phase', 'done'), { timeout: 10_000 });
+    expect(screen.getByTestId('run-phase')).toHaveTextContent('Status: awaiting-answers.');
+    expect(screen.getByText('Engine 0.55.1, KB 0.21.0')).toBeInTheDocument();
+
+    // the digital chart has cells
+    const chart = await screen.findByTestId('chart-review');
+    expect(chart.querySelectorAll('td[data-draft]').length).toBeGreaterThan(0);
+
+    // the preset's picture, with the boxes read on it (PictureSync keeps page 1's only)
+    const picture = screen.getAllByRole('img').find((i) => i.getAttribute('src') === fixturePicture('live-s-creighton-0003'));
+    expect(picture).toBeDefined();
+    expect(screen.getAllByRole('button', { name: /^Row \d+, box \d+/ }).length).toBeGreaterThan(10);
+
+    // the four questions: one identity question as hds-forms-js's card, three rows' days
+    const list = screen.getByTestId('questions');
+    const items = [...list.querySelectorAll('li[data-question-code]')].map((li) => li.getAttribute('data-question-code'));
+    expect(items).toHaveLength(4);
+    expect(items.filter((c) => c === 'which-row-date')).toHaveLength(3);
+    expect(items).toContain('is-this-yours');
+    expect(list.querySelector('[data-question="is-this-yours"]')).not.toBeNull();
+    expect(within(list).getAllByRole('button', { name: /mine/i }).length).toBe(2);
+    expect(list.querySelector('[data-unsupported]')).toBeNull();
+  }, 20_000);
+
+  it('is the read of the picture it is shown on', async () => {
+    const rec = fixtureRecording('live-s-creighton-0003');
+    const png = fs.readFileSync(path.resolve(__dirname, '../../node_modules/hds-reader-ui/fixtures/reader-charts/s-creighton-0003-handwritten.png'));
+    const sent = rec.entries.find((e) => e.document != null)!.document!;
+    expect(sent.sha256).toBe(await sha256Hex(Uint8Array.from(png)));
+    expect(sent.size).toBe(png.byteLength);
+  });
+});
+
+describe('bundled recordings', () => {
+  it.each(FIXTURE_RECORDINGS)('%s holds no key and no document bytes', (name) => {
+    const rec = fixtureRecording(name);
+    const text = JSON.stringify(rec);
+    expect(text.toLowerCase()).not.toContain('authorization');
+    expect(text).not.toMatch(/bearer\s/i);
+    expect(text).not.toMatch(/"(appKey|apiKey|accessToken|token|bytes|base64)"\s*:/);
+    // no long run of base64 or hex anywhere but a document's SHA-256 (64 hex characters)
+    expect(text).not.toMatch(/[A-Za-z0-9+/=]{200,}/);
+    for (const e of rec.entries) {
+      if (e.document == null) continue;
+      expect(Object.keys(e.document).sort()).toEqual(['mediaType', 'sha256', 'size']);
+      expect(e.document.sha256).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it('every question code a recording asks is shown by the trainer (a card, a row day, or "not supported here yet")', async () => {
+    const codes = new Set(FIXTURE_RECORDINGS.flatMap((n) => fixtureRecording(n).entries.flatMap((e) => ((e.responseJson as any)?.results?.questions ?? []).map((q: any) => q.code as string))));
+    expect(codes.has('is-this-yours')).toBe(true);
+    for (const code of codes) expect(CARD_CODES.has(code)).toBe(true);
+  });
+
+  it('a code with no hds-forms-js card is listed as not supported here yet', () => {
+    const q = (id: string, code: string) => ({ code, state: 'open', answerable: true, item: { id, content: {} } });
+    const conversation = { questions: [q('q1', 'which-new-thing'), q('q2', 'is-this-yours')], proposedValues: [] } as any;
+    render(<QuestionList conversation={conversation} contactName='HDS Reader' sourceOf={() => null} onAnswer={null} busy={false} lang='en' />);
+    const unknown = screen.getByText('which-new-thing').closest('li')!;
+    expect(unknown).toHaveTextContent('Not supported here yet');
+    expect(screen.getByText('is-this-yours').closest('li')!.querySelector('[data-question="is-this-yours"]')).not.toBeNull();
   });
 });
 

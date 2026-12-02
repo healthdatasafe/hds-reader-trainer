@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { cmcConversation, logger } from 'hds-lib';
-import type { QuestionView, SessionConversation } from 'hds-lib';
-import { ChartReview, shownAtOf, suggestedRowDay, type ChartDayRef, type ChartSelection, type ChartSelectionInfo, type ConversationActions, type ConversationChartDraft } from 'hds-forms-js/conversation';
-import { InZone, Picture, RowDays, ToneLegend, Workspace, usePictureFocus, useZoneWidth, type PictureBox, type Tone } from 'hds-reader-ui/curation';
+import type { QuestionView } from 'hds-lib';
+import { ChartReview, shownAtOf, suggestedRowDay, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
+import { InZone, Picture, PictureSync, RowDays, ToneLegend, Workspace, useZoneWidth } from 'hds-reader-ui/curation';
 import { correctionExport, sha256Hex, useDecisions, useReaderRun, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
 import { t, type Language } from '@/texts';
 import { downloadJson } from '@/download';
@@ -10,6 +10,8 @@ import { useHdsModel, type ModelState } from '@/model';
 import { scoreRun, truthFor, type ChartScore, type TruthChart } from '@/score';
 import { newRunId, type RunStore } from '@/runs/runStore';
 import { ScoreView } from './ScoreView';
+import { QuestionList } from './QuestionList';
+import { rowOf } from './questions';
 
 /** What a run reads: the client (live or replay), the document, the picture shown, and where it comes from. */
 export interface RunSource {
@@ -33,11 +35,8 @@ const localToday = (): string => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const keyOf = (s: ChartSelection): string => `${s.cycleId}:${s.day}`;
-const selectionOf = (key: string): ChartSelection => {
-  const at = key.lastIndexOf(':');
-  return { cycleId: key.slice(0, at), day: Number(key.slice(at + 1)) };
-};
+/** A box's name on the picture: the trainer's wording ("Row 1, box 3"), read at each new set of boxes. */
+const boxLabel = (row: number, day: number): string => t('control.box', { row, day });
 
 interface Props {
   run: RunSource;
@@ -87,6 +86,9 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
   const rowInHand = selected != null ? null : focusedRow ?? rows.find((q) => q.state !== 'answered')?.item.id ?? null;
   const working = run.phase === 'working';
   const closed = run.phase === 'closed';
+
+  // the document as the question cards and the digital chart show it
+  const sourceOf = (): AnchoredDocumentSource | null => (pictureUrl == null ? null : { url: pictureUrl, kind: document.mediaType === 'application/pdf' ? 'pdf' : 'image' });
 
   const answerRow = (q: QuestionView, a: Parameters<ConversationActions['answer']>[1]) => {
     if (run.actions == null || run.conversation == null) return;
@@ -149,7 +151,7 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
 
   const work = (
     <div className='space-y-3'>
-      <PictureSync url={pictureUrl} draft={run.draft} conversation={run.conversation} selected={selected} focusedRow={rowInHand} label={label} onPick={(key) => { setSelected(selectionOf(key)); setFocusedRow(null); }} />
+      <PictureSync url={pictureUrl} draft={run.draft} conversation={run.conversation} selected={selected} focusedRow={rowInHand} label={label} boxLabel={boxLabel} page={1} onPick={(s) => { setSelected(s); setFocusedRow(null); }} />
       <div className='flex flex-wrap gap-2'>
         {run.phase === 'idle' && <button type='button' className={primary} onClick={() => { run.start().catch(logger.warn); }}>{t('control.start')}</button>}
         {(run.phase === 'busy' || run.phase === 'error') && run.sessionId != null && <button type='button' className={primary} onClick={() => { run.retry().catch(logger.warn); }}>{t('control.retry')}</button>}
@@ -178,6 +180,17 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
             lang={lang}
           />
         </section>
+      )}
+
+      {run.conversation != null && (
+        <QuestionList
+          conversation={run.conversation}
+          contactName={READER_NAME}
+          sourceOf={sourceOf}
+          onAnswer={closed || run.actions == null ? null : answerRow}
+          busy={working}
+          lang={lang}
+        />
       )}
 
       {run.view != null && (
@@ -216,11 +229,6 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
 const primary = 'rounded-md hds-primary-bg px-3 py-1.5 text-sm font-medium disabled:opacity-50';
 const outline = 'rounded-md border hds-border px-3 py-1.5 text-sm disabled:opacity-50';
 
-const rowOf = (q: QuestionView): number => {
-  const c = q.item.content as { grid?: { row?: number }; context?: { grid?: { row?: number } } };
-  return c?.grid?.row ?? c?.context?.grid?.row ?? 0;
-};
-
 function phaseText (run: ReaderRun): string {
   switch (run.phase) {
     case 'idle': return t('control.phase.idle');
@@ -231,49 +239,6 @@ function phaseText (run: ReaderRun): string {
     case 'error': return t('control.phase.error', { code: run.errorCode ?? run.error?.reason ?? 'error' });
     case 'closed': return t('control.phase.closed');
   }
-}
-
-/** A box's state, as on Easy Monitor's chart: a problem to settle, a value to check, one read with confidence, done. */
-function toneOf (ref: ChartDayRef, dated: boolean, conv: SessionConversation): Tone | null {
-  const pvs = new Map(conv.proposedValues.map((pv) => [pv.candidateId, pv]));
-  if (ref.candidateIds.length + ref.notReadIds.length === 0) return null;
-  if (!dated || ref.notReadIds.some((id) => pvs.get(id)?.state === 'open')) return 'problem';
-  const open = ref.candidateIds.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
-  if (open.some((pv) => (pv?.item.content as { status?: string }).status !== 'clear')) return 'check';
-  return open.length > 0 ? 'sure' : 'done';
-}
-
-/** Points the picture zone at the selected box (else the row in hand), every box read clickable. Draws nothing. */
-function PictureSync ({ url, draft, conversation, selected, focusedRow, label, onPick }: {
-  url: string | null;
-  draft: ConversationChartDraft | null;
-  conversation: SessionConversation | null;
-  selected: ChartSelection | null;
-  focusedRow: string | null;
-  label: string;
-  onPick: (key: string) => void;
-}) {
-  const boxes = useMemo<PictureBox[]>(() => {
-    if (draft == null || conversation == null) return [];
-    return [...draft.days].flatMap(([cycleId, byDay]) => {
-      const row = draft.rows.find((r) => r.id === cycleId);
-      const rowNumber = (row?.ref as { row?: number } | undefined)?.row ?? 0;
-      return [...byDay].flatMap(([day, ref]) => {
-        const bbox = ref.anchor?.bbox;
-        return bbox == null ? [] : [{ key: keyOf({ cycleId, day }), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: t('control.box', { row: rowNumber, day }) }];
-      });
-    });
-  }, [draft, conversation]);
-  const selectedKey = selected == null ? null : keyOf(selected);
-  const box = boxes.find((b) => b.key === selectedKey) ?? null;
-  const rowQuestion = focusedRow == null ? null : conversation?.questions.find((q) => q.item.id === focusedRow) ?? null;
-  const rowAnchor = (rowQuestion?.item.content as { context?: { anchor?: { page?: number; bbox?: [number, number, number, number] } } } | undefined)?.context?.anchor;
-  const anchor = box != null ? { page: 1, bbox: box.bbox } : rowAnchor?.bbox != null ? { page: rowAnchor.page ?? 1, bbox: rowAnchor.bbox } : null;
-  const focusLabel = box?.label ?? label;
-  const pick = useCallback((key: string) => onPick(key), [onPick]);  usePictureFocus(url == null || (boxes.length === 0 && anchor == null)
-    ? null
-    : { id: `${selectedKey ?? ''}|${focusedRow ?? ''}|${boxes.map((b) => `${b.key}${b.tone ?? ''}`).join('|')}`, url, anchor, label: focusLabel, boxes, selectedKey, onPick: pick });
-  return null;
 }
 
 /** The digital chart: hds-forms-js `ChartReview`, its day panel placed in the work zone, its selection the host's. */

@@ -6,10 +6,11 @@ component is the control of **Creighton charts**.
 
 Live: <https://demo-reader-trainer.datasafe.dev> (gh-pages).
 
-## Status (0.2.0)
+## Status (0.3.0)
 
 Creighton control, live and in replay, built on [`hds-reader-ui`](https://github.com/healthdatasafe/hds-reader-ui-js)
-(session client, record/replay, decision store, workspace, picture, row days) and hds-forms-js `ChartReview`. Live
+(session client, record/replay, decision store, workspace, picture and its sync with the chart, row days) and
+hds-forms-js `ChartReview` and `QuestionCard`. Live
 reads need a demo app key (from HDS3); until the session API answers CORS for the trainer's origins, live reads go
 through the dev server's `/reader` proxy and the deployed site is replay-only.
 
@@ -25,9 +26,15 @@ synthetic recordings may become fixtures.
 ### Replay (no key, nothing sent)
 
 1. Settings → Mode → **Replay**.
-2. Run → pick a **bundled synthetic recording** (a chart read with a row's day asked, or a read refused `busy` then
-   failing), or a **recording file** (`hds-reader-recording/1`, downloaded from a live run), or **Replay** on a saved run.
-   Without a picked document, the synthetic picture is shown.
+2. Run → pick a **preset** (a bundled synthetic recording with its picture), or a **recording file**
+   (`hds-reader-recording/1`, downloaded from a live run), or **Replay** on a saved run. Without a picked document, the
+   preset's picture is shown (the synthetic grid for a file or a saved run).
+
+   | Preset | Recording | Picture |
+   |---|---|---|
+   | Live — synthetic handwritten chart (engine 0.55.1) | `live-s-creighton-0003.json`: a live read on the demo Reader, KB 0.21.0, about 90 boxes, an `is-this-yours` and three rows' days asked | `s-creighton-0003-handwritten.png`, the picture it read |
+   | Hand-written — a row's day asked then answered | `chart-row-date.json` (invented) | `synthetic-chart.png` |
+   | Hand-written — refused `busy`, then failing | `chart-busy-error.json` (invented) | `synthetic-chart.png` |
 3. **Start the read**. The real hds-lib session client runs against the recording (202 → poll → answer), so the screen
    behaves as live. A request the recording did not make stops the replay with an error.
 
@@ -45,7 +52,13 @@ synthetic recordings may become fixtures.
 - The tasks zone: the run's state, the **rows' first days** (answered through the session), then the selected day's
   panel (Confirm / Change / Not on my chart). Value decisions are kept here, in a local decision store: the session API
   takes answers only.
-- The picture: the boxes read, coloured by state; a click selects the day in the digital chart, and the other way round.
+- **The Reader's questions**: every question of the session. A row's day is answered under the rows' first days; the
+  other codes hds-forms-js knows (`is-this-yours`, `which-date`, `which-document-date`, `which-column-date`,
+  `which-page-date`, `which-specimen`, `which-unit`, `which-analyte`, `is-fasting`, `which-document-kind`) show as its
+  `QuestionCard` and are answered through the session; any other code is listed as "Not supported here yet". In replay,
+  an answer the recording did not make stops with `ReplayMismatchError`.
+- The picture: the boxes read, coloured by state (`hds-reader-ui` `PictureSync`, page 1); a click selects the day in
+  the digital chart, and the other way round.
 - **Export the corrections**: `creighton-corrections-<chartIdHash8>.json`, per box the code read and the code kept,
   codes only (no picture, no date, no text), with the chart file's SHA-256 and the engine and KB versions. It goes to
   HDS3, under `_local/artifacts/` (gitignored).

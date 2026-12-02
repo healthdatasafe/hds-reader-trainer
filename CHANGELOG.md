@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+- Added: replay presets, each a bundled recording with its synthetic picture. "Live — synthetic handwritten chart (engine
+  0.55.1)" replays `hds-reader-ui`'s first live recording (`live-s-creighton-0003.json`, KB 0.21.0) on the picture it
+  read (`s-creighton-0003-handwritten.png`), so the control screen shows the real boxes on the real image; the
+  hand-written presets stay on the synthetic grid.
+- Added: "The Reader's questions" lists every question of the session. A row's day points at the rows' first days;
+  every other code hds-forms-js answers (`is-this-yours`, the date and choice questions) is its `QuestionCard`; any other
+  code says "Not supported here yet".
+- Changed: on `hds-reader-ui` 0.5.1. The picture's boxes and tones come from its `PictureSync` (page 1, the trainer's
+  "Row n, box d" labels); the trainer's own `toneOf`, `PictureSync` and box-key parsing are gone.
+- Tests: the live preset replays end to end (cells, boxes on page 1, the four questions), its recording is the read of
+  its picture (SHA-256), no bundled recording holds a key or a document's bytes.
+
 ## [0.2.2] - 2026-12-02
 - Fixed: live sessions no longer ask for the chart kind alone, which the engine (v0.55) refuses. They open every kind the key may read.
 - Changed: on `hds-reader-ui` 0.4.1. The row days' save button reads "Confirm" on the suggested day, and rows the Reader did not keep are asked again.

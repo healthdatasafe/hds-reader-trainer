@@ -9,7 +9,7 @@ import { DocumentIntake } from '@/intake/DocumentIntake';
 import { releaseDocument, type IntakeDocument } from '@/intake/intakeDocument';
 import { ControlScreen, type RunSource } from '@/run/ControlScreen';
 import { RunSetup, type ReplayChoice } from '@/run/RunSetup';
-import { PRACTICE_TRUTH_NAME, REPLAY_PLACEHOLDER, SYNTHETIC_PICTURE_URL, fixtureRecording, practiceTruthCharts } from '@/run/fixtures';
+import { PRACTICE_TRUTH_NAME, REPLAY_PLACEHOLDER, SYNTHETIC_PICTURE_URL, fixturePicture, fixtureRecording, practiceTruthCharts } from '@/run/fixtures';
 import { TruthPicker, type LoadedTruth } from '@/score/TruthPicker';
 import { SavedRuns } from '@/runs/SavedRuns';
 import { openRunStore, type RunStore } from '@/runs/runStore';
@@ -65,7 +65,8 @@ export function App ({ hostname, store: givenStore }: { hostname?: string; store
       key: `replay-${++runCounter}`,
       client,
       document: document == null ? REPLAY_PLACEHOLDER : { bytes: document.bytes, mediaType: document.mediaType },
-      pictureUrl: document == null ? SYNTHETIC_PICTURE_URL : picture,
+      // a preset comes with its picture (the one its anchors point into); a file or a saved run, with the synthetic one
+      pictureUrl: document != null ? picture : replay.kind === 'fixture' ? fixturePicture(replay.name) : SYNTHETIC_PICTURE_URL,
       label,
       source
     };
