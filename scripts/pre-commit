@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+
+## Copied into .git/hooks by scripts/setup-dev-env.sh: no unlinted code is committed
+npm run lint:change

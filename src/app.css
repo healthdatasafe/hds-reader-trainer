@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "hds-style/css/theme.css";
+@import "hds-style/css/palettes.css";
+
+@utility hds-bg { background-color: var(--hds-background); color: var(--hds-foreground); }
+@utility hds-card { background-color: var(--hds-card); color: var(--hds-card-foreground); }
+@utility hds-muted { color: var(--hds-muted-foreground); }
+@utility hds-border { border-color: var(--hds-border); }
+@utility hds-primary-bg { background-color: var(--hds-primary); color: var(--hds-primary-foreground); }
+@utility hds-primary-text { color: var(--hds-primary); }

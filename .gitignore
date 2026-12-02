@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.local
+localConfig.yml
+.DS_Store
+*.tsbuildinfo
+
+# The backloop.dev secret is never committed (plan 95).
+backloop.dev.json
+
+# Real documents and recorded reads never reach the repo (plan 128 D38/D45): synthetic fixtures only.
+local/
