@@ -22,8 +22,11 @@ export interface RunSource {
   source: 'fixture' | 'local';
 }
 
-/** What `open` is told. `training` is left out: never sent, so off (plan 148). */
-const PROFILE = { subject: 'hds-reader-trainer', kinds: ['menstrual-cycle-chart'] };
+/**
+ * What `open` is told. `training` is left out: never sent, so off (plan 148). `kinds` too: the engine opens every kind
+ * the key may read, and refuses a session without the lab kind (v0.55).
+ */
+const PROFILE = { subject: 'hds-reader-trainer' };
 const READER_NAME = 'HDS Reader';
 
 const localToday = (): string => {

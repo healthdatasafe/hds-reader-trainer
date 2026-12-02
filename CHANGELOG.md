@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+- Fixed: live sessions no longer ask for the chart kind alone, which the engine (v0.55) refuses. They open every kind the key may read.
+- Changed: on `hds-reader-ui` 0.4.1. The row days' save button reads "Confirm" on the suggested day, and rows the Reader did not keep are asked again.
+
 ## [0.2.1] - 2026-12-02
 - Fixed: after a row-day answer, the rows' first days showed "unknown": now on `hds-reader-ui` 0.2.3, `RowDays` takes
   the run's conversation and reads a dated row's start day from its values (the session drops the answer).
