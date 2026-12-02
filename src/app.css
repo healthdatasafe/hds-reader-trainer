@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "hds-style/css/theme.css";
 @import "hds-style/css/palettes.css";
+/* hds-reader-ui's colours (reader-*), on the hds-style palette tokens */
+@import "hds-reader-ui/css/tokens.css";
+/* the digital chart's own stylesheet (hds-forms-js ChartReview draws hds-feminine-cycle-ui's CycleChart) */
+@import "hds-feminine-cycle-ui/cycle-chart.css";
+
+/* Tailwind v4 does not scan node_modules: the libraries' utility classes */
+@source "../node_modules/hds-reader-ui/src/**/*.{ts,tsx}";
+@source "../node_modules/hds-forms-js/src/**/*.{ts,tsx}";
+@source "../node_modules/hds-feminine-cycle-ui/ts/**/*.{ts,tsx}";
 
 @utility hds-bg { background-color: var(--hds-background); color: var(--hds-foreground); }
 @utility hds-card { background-color: var(--hds-card); color: var(--hds-card-foreground); }

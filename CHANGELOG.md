@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+- Added: Creighton control screen on `hds-reader-ui` 0.2.1: `Workspace` (picture | tasks | digital chart), `Picture`
+  with the boxes read and their states, `RowDays` for the rows' first days, hds-forms-js `ChartReview` with its
+  selection shared with the picture and its day panel in the tasks zone. Row-day answers go to the session; confirm,
+  correct and set aside stay in a local decision store (`sessionActions`). `busy`, on-hold, error codes and the
+  engine / KB versions are shown; "End the session" and leaving the screen delete the session.
+- Added: live runs through `createReaderClient` (endpoint from the settings, `/reader` through the dev proxy, key in
+  memory), with an optional recording downloaded as JSON (`hds-reader-recording/1`: never the key, never the
+  document's bytes). `training` is never sent.
+- Added: replay of the bundled synthetic recordings, of a picked recording file or of a saved run.
+- Added: score against a truth file (the practice charts' `truth.json`, or a picked one in the same format): per box
+  read vs truth (right / wrong / not read / to check) and the codes kept by the decisions, run-to-run comparison.
+  `src/score/` is the trainer's own until `hds-reader-ui/score` (HDS3 parity vectors, H4).
+- Added: corrections export (H6) as `creighton-corrections-<chartIdHash8>.json`, codes only, for HDS3.
+- Added: saved runs in IndexedDB (recording, decisions, score), export and import as JSON; real runs stay local.
+- Changed: the three-zone placeholder is gone; the intake shows a thumbnail of the picked image.
+- Deps: `hds-reader-ui` 0.2.1, `hds-forms-js` 0.78.1, `hds-feminine-cycle-ui` 0.21.1, `pdfjs-dist` 6.4.299 (git tags).
+
 ## [0.1.0] - 2026-12-02
 - Added: scaffold (React 19, Vite, Tailwind v4, hds-style), English and French texts on hds-lib's locale.
 - Added: settings panel: Reader endpoint (demo Reader, or `/reader` through the dev proxy), app key held in memory with

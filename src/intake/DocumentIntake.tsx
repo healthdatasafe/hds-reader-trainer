@@ -54,6 +54,9 @@ export function DocumentIntake ({ document, onDocument }: Props) {
           </button>
         </div>
       )}
+      {document?.previewUrl != null && document.mediaType !== 'application/pdf' && (
+        <img src={document.previewUrl} alt={document.name} className='max-h-40 rounded border hds-border object-contain' />
+      )}
     </section>
   );
 }

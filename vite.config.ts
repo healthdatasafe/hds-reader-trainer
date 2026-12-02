@@ -82,7 +82,13 @@ export default defineConfig(({ command, mode }) => ({
   },
   optimizeDeps: {
     // hds-lib has CJS dependencies (pryv): pre-bundled once
-    include: ['hds-lib']
+    // hds-reader-ui pre-bundled too: served raw, Vite dev loads its .tsx modules twice (with and without `?v=`), and
+    // the workspace's picture context splits in two (the picture then never shows the boxes). The build is unaffected.
+    // react-dom: imported (createPortal) only by the libs, so never found by the scan.
+    include: ['hds-lib', 'hds-reader-ui/curation', 'hds-reader-ui/session', 'hds-reader-ui/creighton', 'react-dom'],
+    // served as their TS source: they share the app's one hds-lib (one model singleton), and hds-forms-js's `?worker`
+    // import (pdf.js) is left to Vite, which esbuild's pre-bundling cannot read
+    exclude: ['hds-forms-js', 'hds-feminine-cycle-ui']
   },
   server: {
     fs: { allow: ['..'] },
@@ -98,6 +104,8 @@ export default defineConfig(({ command, mode }) => ({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: './vitest-setup.ts'
+    setupFiles: './vitest-setup.ts',
+    // the HDS UI libs export their TypeScript source: transformed by vitest, not loaded as is by Node
+    server: { deps: { inline: ['hds-reader-ui', 'hds-forms-js', 'hds-feminine-cycle-ui'] } }
   }
 }));

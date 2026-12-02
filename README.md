@@ -6,19 +6,60 @@ component is the control of **Creighton charts**.
 
 Live: <https://demo-reader-trainer.datasafe.dev> (gh-pages).
 
-## Status (0.1.0)
+## Status (0.2.0)
 
-Scaffold only: settings, document intake and the three-zone control layout (picture | work | digital chart) as a
-placeholder. The Reader transport (live session API and replay), the control screen and scoring come from the
-[`hds-reader-ui`](https://github.com/healthdatasafe/hds-reader-ui-js) library in the next versions. No Reader call is
-made yet.
+Creighton control, live and in replay, built on [`hds-reader-ui`](https://github.com/healthdatasafe/hds-reader-ui-js)
+(session client, record/replay, decision store, workspace, picture, row days) and hds-forms-js `ChartReview`. Live
+reads need a demo app key (from HDS3); until the session API answers CORS for the trainer's origins, live reads go
+through the dev server's `/reader` proxy and the deployed site is replay-only.
 
 ## Data rule
 
 **Synthetic charts or the anonymised D38 tables only.** The trainer reads documents picked from the local disk; their
-bytes stay in the browser's memory and nothing is uploaded until the Reader transport lands, and then only to the
-demo Reader. Never load another real document, and never commit a real document or a recorded read of one
-(`local/` is gitignored for that purpose).
+bytes stay in the browser's memory and are sent only by a live read, to the Reader endpoint. Never load another real
+document, and never commit a real document or a recorded read of one (`local/` is gitignored for that purpose). Only
+synthetic recordings may become fixtures.
+
+## How to use
+
+### Replay (no key, nothing sent)
+
+1. Settings → Mode → **Replay**.
+2. Run → pick a **bundled synthetic recording** (a chart read with a row's day asked, or a read refused `busy` then
+   failing), or a **recording file** (`hds-reader-recording/1`, downloaded from a live run), or **Replay** on a saved run.
+   Without a picked document, the synthetic picture is shown.
+3. **Start the read**. The real hds-lib session client runs against the recording (202 → poll → answer), so the screen
+   behaves as live. A request the recording did not make stops the replay with an error.
+
+### Live
+
+1. Settings → endpoint (`https://demo-reader-s.datasafe.dev`, or **Dev proxy (/reader)** on the dev server), paste the
+   **app key** (held in memory), Mode → **Live**.
+2. Document → pick a synthetic chart (e.g. `hds-reader-ui`'s `fixtures/practice-charts/chart-01.png`) or a D38 table.
+3. Run → keep **Record this run** to be able to download the recording (never the key, never the bytes).
+4. **Start the read**. `busy` (another read runs) shows as its own state with **Try again**; **End the session** deletes
+   it on the Reader (leaving the screen does too).
+
+### Control
+
+- The tasks zone: the run's state, the **rows' first days** (answered through the session), then the selected day's
+  panel (Confirm / Change / Not on my chart). Value decisions are kept here, in a local decision store: the session API
+  takes answers only.
+- The picture: the boxes read, coloured by state; a click selects the day in the digital chart, and the other way round.
+- **Export the corrections**: `creighton-corrections-<chartIdHash8>.json`, per box the code read and the code kept,
+  codes only (no picture, no date, no text), with the chart file's SHA-256 and the engine and KB versions. It goes to
+  HDS3, under `_local/artifacts/` (gitignored).
+- **Download the recording** (live) and **Save this run** (in this browser's IndexedDB).
+
+### Score
+
+- The practice charts' truth (`hds-reader-ui/fixtures/practice-charts/truth.json`) is loaded by default; a truth file
+  in the same format can be picked. The chart is found by the document's file name, or chosen.
+- Per box: the code read against the truth (**right / wrong / not read / to check**; an empty box read as empty is not
+  counted), and the code kept by the decisions (right / wrong / undecided).
+- **Saved runs**: pick A and B to compare two runs (counts and the boxes that changed); export all or import as JSON.
+  Never commit real runs.
+- The scoring rule is the trainer's own (`src/score/`) until `hds-reader-ui/score` lands with HDS3's parity vectors.
 
 ## Settings
 
@@ -30,6 +71,8 @@ demo Reader. Never load another real document, and never commit a real document 
   page).
 - **Language**: English or French (texts through hds-lib's `localizeText`, like hds-forms-js).
 - **Mode**: `live` (reads on the Reader) or `replay` (saved reads, nothing sent).
+
+The HDS model is loaded at start (the digital chart's labels and notation); `training` is never sent to the Reader.
 
 ## Prerequisites
 

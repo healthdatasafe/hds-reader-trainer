@@ -1,6 +1,6 @@
 {
   "name": "hds-reader-trainer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Train and test the HDS Reader: load a document, run a read, control the draft, score it against a known truth",
@@ -25,8 +25,12 @@
     "license": "source-licenser -c .licenser.yml ."
   },
   "dependencies": {
+    "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#0.21.1",
+    "hds-forms-js": "github:healthdatasafe/hds-forms-js#0.78.1",
     "hds-lib": "github:healthdatasafe/hds-lib-js#2.103.1",
+    "hds-reader-ui": "github:healthdatasafe/hds-reader-ui-js#0.2.1",
     "hds-style": "github:healthdatasafe/style-package#0.6.0",
+    "pdfjs-dist": "6.4.299",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -56,7 +60,10 @@
     "backloop.dev": "git+https://github.com/perki/backloop.dev-node.git#v5.2.1"
   },
   "allowScripts": {
+    "github:healthdatasafe/hds-feminine-cycle-ui": true,
+    "github:healthdatasafe/hds-forms-js": true,
     "github:healthdatasafe/hds-lib-js": true,
+    "github:healthdatasafe/hds-reader-ui-js": true,
     "github:perki/backloop.dev-node": true
   },
   "author": "Health Data Safe (https://www.healthdatasafe.org)",

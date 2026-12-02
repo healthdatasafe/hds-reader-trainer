@@ -1,6 +1,6 @@
 /**
- * A document picked from the local disk. Its bytes stay in memory: nothing is uploaded (the Reader transport comes
- * later, from hds-reader-ui). Synthetic charts or the anonymised D38 tables only (plan 128 D38/D45).
+ * A document picked from the local disk. Its bytes stay in memory; only a live read sends them, to the Reader endpoint.
+ * Synthetic charts or the anonymised D38 tables only (plan 128 D38/D45).
  */
 export interface IntakeDocument {
   name: string;
