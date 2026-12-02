@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+- Fixed: "End the session" in a replay of the live preset showed `ReplayMismatchError`. Now on `hds-reader-ui` 0.5.3, whose replay skips the recorder's extra reads.
+
 ## [0.3.0] - 2026-12-02
 - Added: replay presets, each a bundled recording with its synthetic picture. "Live — synthetic handwritten chart (engine
   0.55.1)" replays `hds-reader-ui`'s first live recording (`live-s-creighton-0003.json`, KB 0.21.0) on the picture it
