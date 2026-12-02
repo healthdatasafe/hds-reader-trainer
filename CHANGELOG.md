@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+- Fixed: after a row-day answer, the rows' first days showed "unknown": now on `hds-reader-ui` 0.2.3, `RowDays` takes
+  the run's conversation and reads a dated row's start day from its values (the session drops the answer).
+
 ## [0.2.0] - 2026-12-02
 - Added: Creighton control screen on `hds-reader-ui` 0.2.1: `Workspace` (picture | tasks | digital chart), `Picture`
   with the boxes read and their states, `RowDays` for the rows' first days, hds-forms-js `ChartReview` with its

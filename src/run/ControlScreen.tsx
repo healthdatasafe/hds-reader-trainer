@@ -161,6 +161,7 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
           <h3 id='rows-title' className='text-sm font-semibold'>{t('control.rows')}</h3>
           <RowDays
             rows={rows}
+            conversation={run.conversation}
             canChange={() => !closed && run.actions != null}
             suggest={(q) => suggestedRowDay(run.conversation!, q, localToday())}
             refuse={(q, day) => {
