@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-02
+- Fixed: on `hds-lib` 2.107.1: a row's pre-filled day from its printed day and month no longer takes today's year when no row above is dated (an older chart was offered this year's days); with no first day given, nothing is pre-filled. Also on `hds-reader-ui` 0.7.1 (a printed date is never dated for her; the trainer never dates rows itself).
+
 ## [0.3.3] - 2026-12-02
 - Changed: on `hds-reader-ui` 0.7.0: a live read's steps say how far the Reader is ("Reading… · 3 of 12 rows read") once the engine sends progress (0.57.0), and the practice charts are redrawn at 2000×1400, large enough for the Reader to read (with their new truth).
 - Changed: `hds-lib` 2.106.0 and `hds-forms-js` 0.80.1, the versions hds-reader-ui 0.7.0 needs.
