@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-02
+- Changed: on `hds-lib` 2.105.0, whose reader session accepts bytes from any realm (B-2026-12-02-14); the replay placeholder no longer copies its bytes into this realm's array.
+- Changed: on `hds-reader-ui` 0.5.4: the reading steps say why the Reader holds a copy (daily limit, busy, paused).
+
 ## [0.3.1] - 2026-12-02
 - Fixed: "End the session" in a replay of the live preset showed `ReplayMismatchError`. Now on `hds-reader-ui` 0.5.3, whose replay skips the recorder's extra reads.
 

@@ -51,7 +51,6 @@ export function practiceTruthCharts (): TruthChart[] {
 
 /** Bytes sent in a replay when no document is picked: the replay never reads them. */
 export const REPLAY_PLACEHOLDER = {
-  // `Uint8Array.from`: this realm's array (hds-lib checks `instanceof Uint8Array`; a test DOM's TextEncoder gives another realm's)
-  bytes: Uint8Array.from(new TextEncoder().encode('hds-reader-trainer replay: no document')),
+  bytes: new TextEncoder().encode('hds-reader-trainer replay: no document'),
   mediaType: 'image/png'
 };
