@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-02
+- Changed: on `hds-reader-ui` 0.7.0: a live read's steps say how far the Reader is ("Reading… · 3 of 12 rows read") once the engine sends progress (0.57.0), and the practice charts are redrawn at 2000×1400, large enough for the Reader to read (with their new truth).
+- Changed: `hds-lib` 2.106.0 and `hds-forms-js` 0.80.1, the versions hds-reader-ui 0.7.0 needs.
+
 ## [0.3.2] - 2026-12-02
 - Changed: on `hds-lib` 2.105.0, whose reader session accepts bytes from any realm (B-2026-12-02-14); the replay placeholder no longer copies its bytes into this realm's array.
 - Changed: on `hds-reader-ui` 0.5.4: the reading steps say why the Reader holds a copy (daily limit, busy, paused).
