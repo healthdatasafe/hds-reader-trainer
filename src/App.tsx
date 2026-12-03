@@ -4,7 +4,7 @@ import { createReaderClient } from 'hds-reader-ui/session';
 import { t } from '@/texts';
 import { SettingsPanel } from '@/settings/SettingsPanel';
 import { useTrainerSettings } from '@/settings/useTrainerSettings';
-import { isValidEndpoint } from '@/settings/settingsStore';
+import { isKnownReader, isValidEndpoint } from '@/settings/settingsStore';
 import { DocumentIntake } from '@/intake/DocumentIntake';
 import { releaseDocument, type IntakeDocument } from '@/intake/intakeDocument';
 import { ControlScreen, type RunSource } from '@/run/ControlScreen';
@@ -54,7 +54,7 @@ export function App ({ hostname, store: givenStore }: { hostname?: string; store
     if (settings.mode === 'live') {
       if (liveBlocker != null || document == null) return null;
       const client = createReaderClient({ endpoint: absoluteEndpoint(settings.endpoint), appKey, mode: 'live', record });
-      return { key: `live-${++runCounter}`, client, document: { bytes: document.bytes, mediaType: document.mediaType }, pictureUrl: picture, label: document.name, source: 'local' };
+      return { key: `live-${++runCounter}`, client, document: { bytes: document.bytes, mediaType: document.mediaType }, pictureUrl: picture, label: document.name, source: 'local', knownReader: isKnownReader(settings.endpoint) };
     }
     if (replay == null) return null;
     const recording = replay.kind === 'fixture' ? fixtureRecording(replay.name) : structuredClone(replay.recording);

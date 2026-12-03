@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App';
 import { memoryRunStore } from '@/runs/runStore';
@@ -249,5 +249,61 @@ describe('live: the recording', () => {
     // the score against the practice truth, by the document's name
     expect(screen.getByTestId('score-counts')).toHaveTextContent(/Read: \d+ exact/);
     await act(async () => {});
+  });
+});
+
+describe('live: the quota state', () => {
+  const LIMITED = { v: 1, state: 'limited', reason: 'daily-limit', what: ['picture'], scope: 'application', asOf: 0, version: 1 };
+  const reader = (state: unknown, atOpen?: unknown) => {
+    const seen: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const call = `${init?.method ?? 'GET'} ${String(input)}`;
+      seen.push(call);
+      const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+      if (call.endsWith('/state')) return state == null ? json(404, { error: { id: 'not-found' } }) : json(200, { quota: state });
+      if (call.startsWith('POST') && call.endsWith('/sessions')) return json(201, { session: 's1', status: 'opened', results: { session: 's1' }, cost: [], quota: atOpen });
+      if (call.startsWith('DELETE')) return json(200, { session: 's1', status: 'closed', results: { records: 0 }, cost: [] });
+      return json(404, {});
+    }) as typeof fetch;
+    return seen;
+  };
+  const open = (endpoint: string, file = new File(['SYNTHETIC'], 'chart-01.png', { type: 'image/png' })) => {
+    settings('live', endpoint);
+    render(<App hostname='reader-trainer.backloop.dev' store={memoryRunStore()} />);
+    fireEvent.change(screen.getByLabelText('App key'), { target: { value: KEY } });
+    fireEvent.change(screen.getByLabelText('Choose a file (PNG, JPEG or PDF)'), { target: { files: [file] } });
+  };
+  const DEMO = 'https://demo-reader-s.datasafe.dev';
+
+  it('puts the reason in the place of the button while charts are limited, and shows no number', async () => {
+    reader({ ...LIMITED, gauge: { unit: 'calls', period: 'day', used: 117, cap: 118 } });
+    open(DEMO);
+    expect(await screen.findByText('Today’s reading limit is reached.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start the read' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/117|118/);
+  });
+
+  it('always offers a PDF, and everything with an older engine', async () => {
+    reader(LIMITED);
+    open(DEMO, new File(['%PDF'], 'a.pdf', { type: 'application/pdf' }));
+    expect(await screen.findByText('Today’s reading limit is reached.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start the read' })).toBeInTheDocument();
+    cleanup();
+    const seen = reader(null);
+    open(DEMO);
+    expect(await screen.findByRole('button', { name: 'Start the read' })).toBeInTheDocument();
+    await waitFor(() => expect(seen).toContain(`GET ${DEMO}/state`));
+    expect(screen.getByRole('button', { name: 'Start the read' })).toBeInTheDocument();
+  });
+
+  it('asks an endpoint typed by hand nothing before a read, then sends no document when the opening says it would wait', async () => {
+    const seen = reader(null, LIMITED);
+    open('https://reader.example');
+    fireEvent.click(await screen.findByRole('button', { name: 'Start the read' }));
+    expect(await screen.findByText('Today’s reading limit is reached.')).toBeInTheDocument();
+    expect(seen[0]).toBe('POST https://reader.example/sessions');
+    expect(seen.some((c) => c.includes('/documents'))).toBe(false);
+    expect(seen).toContain('DELETE https://reader.example/sessions/s1');
+    expect(screen.queryByRole('button', { name: 'Start the read' })).toBeNull();
   });
 });

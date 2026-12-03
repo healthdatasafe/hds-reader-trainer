@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+- Added: a live read follows the Reader's quota state (plan 128 phase Q): when the Reader would not read a chart now, the reason takes the place of "Start the read", and a session that opens on a limit sends nothing. A PDF is always offered. With an engine older than 0.62.0, and in a replay, nothing changes. On hds-reader-ui 0.14.0, hds-lib 2.113.0, hds-forms-js 0.83.1.
+- Changed: a recording no longer holds the key's use of the day.
+
 ## [0.5.1] - 2026-12-03
 - Fixed: the counts said "read outside the truth"; a box seen but not read counts there too, so they say "outside the truth".
 

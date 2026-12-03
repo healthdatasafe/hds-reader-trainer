@@ -44,7 +44,8 @@ synthetic recordings may become fixtures.
    **app key** (held in memory), Mode → **Live**.
 2. Document → pick a synthetic chart (e.g. `hds-reader-ui`'s `fixtures/practice-charts/chart-01.png`) or a D38 table.
 3. Run → keep **Record this run** to be able to download the recording (never the key, never the bytes).
-4. **Start the read**. `busy` (another read runs) shows as its own state with **Try again**; **End the session** deletes
+4. **Start the read**. When the Reader says it would not read a chart now (its limit, or a pause), the reason takes the
+   button's place, and nothing is sent; it comes back by itself. `busy` (another read runs) shows as its own state with **Try again**; **End the session** deletes
    it on the Reader (leaving the screen does too).
 
 ### Control

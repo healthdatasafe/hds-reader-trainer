@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cmcConversation, logger } from 'hds-lib';
 import type { QuestionView } from 'hds-lib';
-import { ChartReview, shownAtOf, suggestedRowDay, useStepChoices, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
+import { ChartReview, ReaderQuotaNotice, shownAtOf, suggestedRowDay, useStepChoices, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
 import { InZone, Picture, PictureSync, ProposedRowDays, RowDays, ToneLegend, Workspace, useZoneWidth } from 'hds-reader-ui/curation';
-import { ReaderThread, correctionExport, sha256Hex, useDecisions, useReaderRun, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
+import { ReaderThread, correctionExport, sha256Hex, useDecisions, useReaderRun, useRunQuota, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
 import { t, type Language } from '@/texts';
 import { downloadJson } from '@/download';
 import { useHdsModel, type ModelState } from '@/model';
@@ -22,6 +22,8 @@ export interface RunSource {
   label: string;
   /** `fixture`: a bundled synthetic recording; `local`: a picked document or recording, never committed */
   source: 'fixture' | 'local';
+  /** Whether the Reader may be asked its state before a read is started (`isKnownReader`); default: no */
+  knownReader?: boolean;
 }
 
 /**
@@ -54,7 +56,11 @@ interface Props {
  */
 export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved }: Props) {
   const { client, document, pictureUrl, label } = source;
-  const run = useReaderRun({ client, document, profile: PROFILE });
+  // the Reader says what it reads now: a PDF always, it alone knows whether one has a text layer
+  const isPdf = document.mediaType === 'application/pdf';
+  const run = useReaderRun({ client, document, profile: PROFILE, reads: isPdf ? 'pdf' : 'chart' });
+  // an endpoint typed by hand gets the key only once a read was started on it
+  const { quota } = useRunQuota(source.knownReader === true || run.phase !== 'idle' || run.quota != null ? client : null, run);
   const decisions = useDecisions(run.store);
   const model = useHdsModel();
   const [selected, setSelected] = useState<ChartSelection | null>(null);
@@ -163,13 +169,23 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
     </>
   );
 
-  const work = (
-    <div className='space-y-3'>
-      <PictureSync url={pictureUrl} draft={run.draft} conversation={run.conversation} selected={selected} focusedRow={rowInHand} label={label} boxLabel={boxLabel} page={1} onPick={(s) => { setSelected(s); setFocusedRow(null); }} />
+  // what asks the Reader to read: its place says why when the Reader would not read it now
+  const readButtons = run.phase === 'idle' || run.phase === 'busy' || run.phase === 'error'
+    ? (
       <div className='flex flex-wrap gap-2'>
         {run.phase === 'idle' && <button type='button' className={primary} onClick={() => { run.start().catch(logger.warn); }}>{t('control.start')}</button>}
         {(run.phase === 'busy' || run.phase === 'error') && run.sessionId != null && <button type='button' className={primary} onClick={() => { run.retry().catch(logger.warn); }}>{t('control.retry')}</button>}
         {(run.phase === 'busy' || run.phase === 'error') && run.sessionId == null && <button type='button' className={primary} onClick={() => { run.start().catch(logger.warn); }}>{t('control.retry')}</button>}
+      </div>
+      )
+    : null;
+
+  const work = (
+    <div className='space-y-3'>
+      <PictureSync url={pictureUrl} draft={run.draft} conversation={run.conversation} selected={selected} focusedRow={rowInHand} label={label} boxLabel={boxLabel} page={1} onPick={(s) => { setSelected(s); setFocusedRow(null); }} />
+      {isPdf && readButtons}
+      <ReaderQuotaNotice quota={quota} what='chart' stillReads={false} locale={lang} className='text-sm font-medium'>{isPdf ? null : readButtons}</ReaderQuotaNotice>
+      <div className='flex flex-wrap gap-2'>
         {run.sessionId != null && !closed && <button type='button' className={outline} disabled={working} onClick={() => { run.leave().catch(logger.warn); }}>{t('control.leave')}</button>}
       </div>
       {run.error != null && <p role='alert' className='text-sm text-red-700'>{t('control.phase.error', { code: run.error.status != null ? `${run.error.reason} (${run.error.status})` : run.error.reason })}</p>}
@@ -251,7 +267,7 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
             <p className='text-xs hds-muted'>{t('control.chatNote')}</p>
             {model === 'loading' && <p className='text-sm hds-muted'>{t('control.modelLoading')}</p>}
             {model === 'failed' && <p role='alert' className='text-sm text-red-700'>{t('control.modelFailed')}</p>}
-            {model !== 'loading' && model !== 'failed' && <ReaderThread run={run} contactName={READER_NAME} title={label} source={sourceOf()} stepChoices={stepChoices} locale={lang} />}
+            {model !== 'loading' && model !== 'failed' && <ReaderThread run={run} contactName={READER_NAME} title={label} source={sourceOf()} stepChoices={stepChoices} quota={quota} locale={lang} />}
           </div>
           )}
     </div>

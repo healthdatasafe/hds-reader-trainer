@@ -51,6 +51,11 @@ export function normalizeEndpoint (value: string): string {
   return value.trim().replace(/\/+$/, '');
 }
 
+/** The demo Reader, or this page's own proxy: an endpoint the key may be sent to before a read is started, never one being typed */
+export function isKnownReader (endpoint: string): boolean {
+  return [DEFAULT_ENDPOINT, DEV_PROXY_ENDPOINT].includes(normalizeEndpoint(endpoint));
+}
+
 function storage (): Storage | null {
   try {
     return typeof window !== 'undefined' ? window.localStorage : null;
