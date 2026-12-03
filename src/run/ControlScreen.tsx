@@ -97,7 +97,7 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
     if (run.actions == null || run.conversation == null) return;
     setProblem(null);
     run.actions.answer(q.item.id, a, shownAtOf(run.conversation)).then((out) => {
-      if (!out.ok) setProblem(t('control.answerFailed', { code: (out as { reason: string }).reason }));
+      if (!out.ok) setProblem(refusalText((out as { reason: string }).reason));
     }, (e) => { logger.warn(e); setProblem(t('control.answerFailed', { code: 'failed' })); });
   };
 
@@ -108,7 +108,7 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
     const shownAt = shownAtOf(run.conversation);
     for (const { q, answer } of answers) {
       const out = await run.actions.answer(q.item.id, answer, shownAt);
-      if (!out.ok) { setProblem(t('control.answerFailed', { code: (out as { reason: string }).reason })); return; }
+      if (!out.ok) { setProblem(refusalText((out as { reason: string }).reason)); return; }
     }
   };
 
@@ -267,6 +267,11 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
 
 const primary = 'rounded-md hds-primary-bg px-3 py-1.5 text-sm font-medium disabled:opacity-50';
 const outline = 'rounded-md border hds-border px-3 py-1.5 text-sm disabled:opacity-50';
+
+/** Why an answer was not taken; a replay refuses the ones its recording does not hold. */
+function refusalText (code: string): string {
+  return code === 'not-recorded' ? t('control.notRecorded') : t('control.answerFailed', { code });
+}
 
 function phaseText (run: ReaderRun): string {
   switch (run.phase) {

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-03
+- Fixed: replaying the live preset, the first answer ("Yes, it is mine") ended the run with `ReplayMismatchError` and the Chat view said "Could not be read". An answer the recording does not hold is now refused and said so, on both sides, and the run stays usable (hds-reader-ui 0.11.0). The Chat view's note no longer says there is no identity question.
+
 ## [0.4.1] - 2026-12-03
 - Fixed: a row's day says which box it is for ("Row 1, day of box 8:"), on `hds-reader-ui` 0.10.1: the day asked is the marked box's, not always the row's first.
 

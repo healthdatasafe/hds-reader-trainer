@@ -56,7 +56,7 @@ synthetic recordings may become fixtures.
   other codes hds-forms-js knows (`is-this-yours`, `which-date`, `which-document-date`, `which-column-date`,
   `which-page-date`, `which-specimen`, `which-unit`, `which-analyte`, `is-fasting`, `which-document-kind`) show as its
   `QuestionCard` and are answered through the session; any other code is listed as "Not supported here yet". In replay,
-  an answer the recording did not make stops with `ReplayMismatchError`.
+  an answer the recording did not make is refused and said so; the run stays where it was.
 - The picture: the boxes read, coloured by state (`hds-reader-ui` `PictureSync`, page 1); a click selects the day in
   the digital chart, and the other way round.
 - **Export the corrections**: `creighton-corrections-<chartIdHash8>.json`, per box the code read and the code kept,
