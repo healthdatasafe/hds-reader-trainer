@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-03
+- Added: in the Chat view, "See everything" under the document's state opens every question and value of the document at once, as the webapp's chat does (hds-reader-ui 0.12.0). Same run: values decided there are local, questions go to the session.
+
 ## [0.4.2] - 2026-12-03
 - Fixed: replaying the live preset, the first answer ("Yes, it is mine") ended the run with `ReplayMismatchError` and the Chat view said "Could not be read". An answer the recording does not hold is now refused and said so, on both sides, and the run stays usable (hds-reader-ui 0.11.0). The Chat view's note no longer says there is no identity question.
 
