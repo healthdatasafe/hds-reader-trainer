@@ -59,6 +59,9 @@ synthetic recordings may become fixtures.
   an answer the recording did not make is refused and said so; the run stays where it was.
 - The picture: the boxes read, coloured by state (`hds-reader-ui` `PictureSync`, page 1); a click selects the day in
   the digital chart, and the other way round.
+- **Chat view** (a tab beside the digital chart): the same run as her chat with the Reader would show it, with "See
+  everything" for every question and value at once. A simulation over the session: no proposed document, no check
+  against her record; values decided there are local, as on the control screen.
 - **Export the corrections**: `creighton-corrections-<chartIdHash8>.json`, per box the code read and the code kept,
   codes only (no picture, no date, no text), with the chart file's SHA-256 and the engine and KB versions. It goes to
   HDS3, under `_local/artifacts/` (gitignored).
