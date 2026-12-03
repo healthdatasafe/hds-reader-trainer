@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-03
+- Added: under the row days, "Proposed days, to check before saving": each row's pre-filled day with its box cut from the chart and outlined, and one button to save them all (hds-reader-ui 0.9.0 `ProposedRowDays`, data-model 4.73.0 R3). Sent top-down; the first refusal stops the rest. A PDF shows no crop, so its rows are saved one by one.
+
 ## [0.3.5] - 2026-12-03
 - Changed: on `hds-lib` 2.108.1 (data-model 4.73.0: a printed day's year from the nearest row with a day, else the first day; never today's), `hds-forms-js` 0.81.0 (a row's pre-filled day says where it comes from) and `hds-reader-ui` 0.8.0 (no row dated by itself, R3 "No day without her act"; the trainer never did).
 

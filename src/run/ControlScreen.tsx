@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { cmcConversation, logger } from 'hds-lib';
 import type { QuestionView } from 'hds-lib';
 import { ChartReview, shownAtOf, suggestedRowDay, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
-import { InZone, Picture, PictureSync, RowDays, ToneLegend, Workspace, useZoneWidth } from 'hds-reader-ui/curation';
+import { InZone, Picture, PictureSync, ProposedRowDays, RowDays, ToneLegend, Workspace, useZoneWidth } from 'hds-reader-ui/curation';
 import { correctionExport, sha256Hex, useDecisions, useReaderRun, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
 import { t, type Language } from '@/texts';
 import { downloadJson } from '@/download';
@@ -98,6 +98,17 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
     }, (e) => { logger.warn(e); setProblem(t('control.answerFailed', { code: 'failed' })); });
   };
 
+  // the days she saved in one act (R3: each listed with its box), sent top-down; the first refusal stops the rest
+  const answerRows = async (answers: Array<{ q: QuestionView; answer: Parameters<ConversationActions['answer']>[1] }>) => {
+    if (run.actions == null || run.conversation == null) return;
+    setProblem(null);
+    const shownAt = shownAtOf(run.conversation);
+    for (const { q, answer } of answers) {
+      const out = await run.actions.answer(q.item.id, answer, shownAt);
+      if (!out.ok) { setProblem(t('control.answerFailed', { code: (out as { reason: string }).reason })); return; }
+    }
+  };
+
   const exportCorrections = async () => {
     setSaid(null);
     try {
@@ -177,6 +188,16 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
             focusedId={rowInHand}
             onFocus={(id) => { setFocusedRow(id); setSelected(null); }}
             onAnswer={answerRow}
+            lang={lang}
+          />
+          <ProposedRowDays
+            rows={rows}
+            canChange={() => !closed && run.actions != null}
+            suggest={(q) => suggestedRowDay(run.conversation!, q, localToday())}
+            refused={(q, day) => cmcConversation.rowDayRefusal(run.conversation!, q.item.id, day, localToday()) != null}
+            pictureOf={() => (document.mediaType === 'application/pdf' ? null : pictureUrl)}
+            busy={working || closed || run.actions == null}
+            onSave={(answers) => { answerRows(answers).catch((e) => { logger.warn(e); setProblem(t('control.answerFailed', { code: 'failed' })); }); }}
             lang={lang}
           />
         </section>
