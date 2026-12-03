@@ -75,8 +75,10 @@ export function App ({ hostname, store: givenStore }: { hostname?: string; store
   return (
     <ReaderUiProvider storagePrefix='hds-reader-trainer.'>
       <div className='min-h-screen hds-bg'>
-        <header className='border-b hds-border px-4 py-3'>
+        <header className='flex flex-wrap items-center gap-4 border-b hds-border px-4 py-3'>
           <h1 className='text-lg font-semibold hds-primary-text'>{t('title')}</h1>
+          {/* a new tab: leaving this screen ends a live session */}
+          <a href='#label' target='_blank' rel='noopener' className='text-sm underline'>{t('label.open')}</a>
         </header>
         <main className='mx-auto max-w-screen-2xl space-y-4 p-4'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+- Added: "Label pictures" (`#label`, plan 149 decision 7): one local picture at a time, one answer ("whole, flat, legible chart of this form": yes, or no with the reason), by labeller A or B. Pictures are only shown, never sent or saved, and their names neither shown nor kept; the export holds counts and, per picture, its SHA-256, its size, the answer and the reason code. An export can be loaded again to carry on.
+- Changed: on hds-lib 2.115.1 and hds-forms-js 0.85.0.
+
 ## [0.6.0] - 2026-12-03
 - Added: a live read follows the Reader's quota state (plan 128 phase Q): when the Reader would not read a chart now, the reason takes the place of "Start the read", and a session that opens on a limit sends nothing. A PDF is always offered. With an engine older than 0.62.0, and in a replay, nothing changes. On hds-reader-ui 0.14.0, hds-lib 2.113.0, hds-forms-js 0.83.1.
 - Changed: a recording no longer holds the key's use of the day.

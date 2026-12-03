@@ -18,7 +18,7 @@ through the dev server's `/reader` proxy and the deployed site is replay-only.
 
 **Synthetic charts or the anonymised D38 tables only.** The trainer reads documents picked from the local disk; their
 bytes stay in the browser's memory and are sent only by a live read, to the Reader endpoint. Never load another real
-document, and never commit a real document or a recorded read of one (`local/` is gitignored for that purpose). Only
+document (but see [Label pictures](#label-pictures), which sends nothing), and never commit a real document or a recorded read of one (`local/` is gitignored for that purpose). Only
 synthetic recordings may become fixtures.
 
 ## How to use
@@ -78,6 +78,19 @@ synthetic recordings may become fixtures.
   Never commit real runs.
 - The rule is `hds-reader-ui/score`'s, the Reader's own, checked on HDS3's parity vectors. A session's draft lists no
   empty box, so a box read as empty scores absent.
+
+### Label pictures
+
+The **Label pictures** link (`#label`, a new tab) is for the chart check's label study (plan 149): choose labeller A or
+B, open local pictures (files or a folder), and answer for each "whole, flat, legible chart of this form": **yes**, or
+**no** with the reason (cut, blurred, dark, covered, not a chart, other). A click on the picture shows its own pixels.
+
+- The pictures are only shown: the screen sends and stores none. The study's real pictures may be opened there, and
+  only there; they never go to a live read or to the repo.
+- The order is the pictures' SHA-256 and no file name is shown, so a labeller does not see where one comes from.
+- The answers stay in this browser (by SHA-256, per labeller). **Export the labels** gives `chart-labels-<A|B>.json`
+  (`hds-chart-labels/1`): counts, and per picture its SHA-256, its width and height as shown, the answer and the reason.
+  An export can be loaded again, by the same labeller, to carry on; an answer already in the browser stays.
 
 ## Settings
 

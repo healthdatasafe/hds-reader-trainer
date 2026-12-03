@@ -29,7 +29,7 @@ export function mediaTypeOf (file: { name: string; type: string }): AcceptedMedi
   return BY_EXTENSION[ext] ?? null;
 }
 
-async function readBytes (file: File): Promise<Uint8Array> {
+export async function readBytes (file: File): Promise<Uint8Array> {
   if (typeof file.arrayBuffer === 'function') return new Uint8Array(await file.arrayBuffer());
   return await new Promise((resolve, reject) => {
     const reader = new FileReader();
