@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-03
+- Fixed: a row's day says which box it is for ("Row 1, day of box 8:"), on `hds-reader-ui` 0.10.1: the day asked is the marked box's, not always the row's first.
+
 ## [0.4.0] - 2026-12-03
 - Added: a "Chat view" tab in the document zone, next to the digital chart: the run as her chat with the Reader would show it (hds-reader-ui 0.10.0 `ReaderThread`, plan 148 phase 6). It shares the run, so a decision or a row day taken on either side shows on both. A simulation over the session, said on the tab.
 
