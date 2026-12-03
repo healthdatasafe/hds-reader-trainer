@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { logger } from 'hds-lib';
 import { t, type TextKey } from '@/texts';
 import { downloadJson, readText } from '@/download';
-import { compareScores } from '@/score';
+import { compareScores, isScore } from '@/score';
+import { scoreCountsText } from '@/run/scoreText';
 import { exportRuns, importRuns, type RunStore, type SavedRun } from './runStore';
 
 const btn = 'rounded-md border hds-border px-2 py-1 text-xs disabled:opacity-50';
@@ -39,9 +40,9 @@ export function SavedRuns ({ store, version, onReplay }: { store: RunStore; vers
 
   const runA = runs.find((r) => r.id === a) ?? null;
   const runB = runs.find((r) => r.id === b) ?? null;
-  const comparison = runA?.score != null && runB?.score != null ? compareScores(runA.score, runB.score) : null;
+  const comparison = isScore(runA?.score) && isScore(runB?.score) ? compareScores(runA.score, runB.score) : null;
   const when = (ms: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(ms);
-  const counts = (r: SavedRun) => r.score == null ? t('runs.noScore') : t('score.counts', { right: r.score.counts.right, wrong: r.score.counts.wrong, notRead: r.score.counts.notRead, toCheck: r.score.counts.toCheck, cells: r.score.counts.cells });
+  const counts = (r: SavedRun) => isScore(r.score) ? scoreCountsText(r.score.counts) : t('runs.noScore');
 
   return (
     <section aria-labelledby={`${id}-title`} className='rounded-lg border hds-border hds-card p-4 space-y-3' data-testid='saved-runs'>

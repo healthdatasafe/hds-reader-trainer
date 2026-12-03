@@ -1,13 +1,18 @@
 import { useId, useState } from 'react';
 import { t, type TextKey } from '@/texts';
 import type { ChartScore, TruthChart } from '@/score';
+import { scoreCountsText } from './scoreText';
 
 const verdictKey = (v: string): TextKey => `score.verdict.${v}` as TextKey;
 const VERDICT_CLASS: Record<string, string> = {
+  exact: 'text-green-800',
   right: 'text-green-800',
+  partly: 'text-amber-700',
   wrong: 'text-red-700 font-semibold',
+  outside: 'text-red-700 font-semibold',
   'not-read': 'text-amber-800',
-  'to-check': 'text-amber-700',
+  'must-ask': 'text-green-800',
+  absent: 'text-amber-800',
   undecided: 'hds-muted'
 };
 
@@ -22,7 +27,7 @@ export function ScoreView ({ score, hasDraft, truthCharts, chosen, onChoose }: {
   const id = useId();
   const [onlyDiff, setOnlyDiff] = useState(true);
   const code = (c: string | null) => (c == null || c === '' ? t('score.empty') : c);
-  const cells = score == null ? [] : onlyDiff ? score.cells.filter((c) => c.verdict !== 'right' || c.keptVerdict === 'wrong') : score.cells;
+  const cells = score == null ? [] : onlyDiff ? score.cells.filter((c) => c.verdict !== 'exact' || c.keptVerdict === 'wrong') : score.cells;
   return (
     <section aria-labelledby={`${id}-title`} className='rounded-lg border hds-border hds-card p-4 space-y-3' data-testid='score'>
       <h2 id={`${id}-title`} className='text-base font-semibold'>{t('score.title')}</h2>
@@ -40,7 +45,7 @@ export function ScoreView ({ score, hasDraft, truthCharts, chosen, onChoose }: {
       {truthCharts != null && !hasDraft && <p className='text-sm hds-muted'>{t('score.noDraft')}</p>}
       {score != null && (
         <>
-          <p className='text-sm' data-testid='score-counts'>{t('score.counts', { right: score.counts.right, wrong: score.counts.wrong, notRead: score.counts.notRead, toCheck: score.counts.toCheck, cells: score.counts.cells })}</p>
+          <p className='text-sm' data-testid='score-counts'>{scoreCountsText(score.counts)}</p>
           <p className='text-sm' data-testid='score-kept'>{t('score.keptCounts', { ...score.counts.kept })}</p>
           <label className='flex items-center gap-2 text-sm'>
             <input type='checkbox' checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />

@@ -71,11 +71,12 @@ synthetic recordings may become fixtures.
 
 - The practice charts' truth (`hds-reader-ui/fixtures/practice-charts/truth.json`) is loaded by default; a truth file
   in the same format can be picked. The chart is found by the document's file name, or chosen.
-- Per box: the code read against the truth (**right / wrong / not read / to check**; an empty box read as empty is not
-  counted), and the code kept by the decisions (right / wrong / undecided).
+- Per written box of the truth: **exact / partly (right parts) / wrong / not read / not read (must ask) / absent**; a box
+  read where the truth has nothing is **outside**. And the code kept by the decisions (right / wrong / undecided).
 - **Saved runs**: pick A and B to compare two runs (counts and the boxes that changed); export all or import as JSON.
   Never commit real runs.
-- The scoring rule is the trainer's own (`src/score/`) until `hds-reader-ui/score` lands with HDS3's parity vectors.
+- The rule is `hds-reader-ui/score`'s, the Reader's own, checked on HDS3's parity vectors. A session's draft lists no
+  empty box, so a box read as empty scores absent.
 
 ## Settings
 

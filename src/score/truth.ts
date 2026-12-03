@@ -1,10 +1,10 @@
 /**
  * A truth file: what a chart really holds, box by box. Same format as `hds-reader-ui/fixtures/practice-charts/truth.json`:
  * one entry per chart (`file`), its rows (`row`, `startDate`) and their days (`cycleDay` = the box's column, `raw` = the
- * code as written, '' for an empty box; `stamp`). Synthetic charts or the anonymised D38 tables only.
+ * code as written, '' for an empty box; `stamp`; optional `mustAsk`, why the Reader should ask rather than read). Synthetic charts or the anonymised D38 tables only.
  */
 
-export interface TruthDay { cycleDay: number; raw: string; date?: string; stamp?: string }
+export interface TruthDay { cycleDay: number; raw: string; date?: string; stamp?: string; mustAsk?: string[] }
 export interface TruthRow { row: number; startDate?: string; days: TruthDay[] }
 export interface TruthChart { file: string; seed?: number; rows: TruthRow[] }
 
@@ -26,7 +26,7 @@ export function parseTruth (json: unknown): TruthChart[] {
       if (!isObject(r) || typeof r.row !== 'number' || !Array.isArray(r.days)) throw new TruthFormatError(`chart ${c.file}, row ${j + 1}: needs "row" and "days"`);
       const days = r.days.map((d, k) => {
         if (!isObject(d) || typeof d.cycleDay !== 'number' || typeof d.raw !== 'string') throw new TruthFormatError(`chart ${c.file}, row ${r.row}, day ${k + 1}: needs "cycleDay" and "raw"`);
-        return { cycleDay: d.cycleDay, raw: d.raw, ...(typeof d.stamp === 'string' ? { stamp: d.stamp } : {}) };
+        return { cycleDay: d.cycleDay, raw: d.raw, ...(typeof d.stamp === 'string' ? { stamp: d.stamp } : {}), ...(Array.isArray(d.mustAsk) ? { mustAsk: d.mustAsk.filter((x): x is string => typeof x === 'string') } : {}) };
       });
       return { row: r.row, days };
     });

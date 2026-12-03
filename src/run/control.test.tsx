@@ -247,7 +247,7 @@ describe('live: the recording', () => {
     expect(JSON.stringify(rec.entries[0].requestJson)).not.toContain('training');
 
     // the score against the practice truth, by the document's name
-    expect(screen.getByTestId('score-counts')).toHaveTextContent(/Read: \d+ right/);
+    expect(screen.getByTestId('score-counts')).toHaveTextContent(/Read: \d+ exact/);
     await act(async () => {});
   });
 });

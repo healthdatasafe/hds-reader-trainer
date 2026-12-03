@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftView } from 'hds-lib';
 import { practiceTruthCharts } from '@/run/fixtures';
-import { compareScores, normalizeCode, parseTruth, scoreRun, truthFor, TruthFormatError } from '@/score';
+import { compareScores, isScore, normalizeCode, parseTruth, scoreRun, truthFor, TruthFormatError } from '@/score';
 
 const mucus = (code: string, frequency?: string) => ({ itemKey: 'body-vulva-mucus-inspect', type: 'vulva-mucus-inspect/9d-vector', content: { vectors: {}, source: { key: 'creighton', sourceData: code, ...(frequency ? { annotations: { frequency } } : {}) } } });
 const L = { itemKey: 'body-vulva-bleeding', type: 'ratio/proportion', content: 0.35 };
@@ -33,19 +33,20 @@ describe('score: a draft against the practice charts\' truth', () => {
     expect(truthFor(charts, 'other.png')).toBeNull();
   });
 
-  it('counts right, wrong, not read and to check, box by box', () => {
+  it('gives each box of the truth the rule\'s verdict', () => {
     const s = scoreRun(draft('2W X2'), chart);
     const at = (column: number) => s.cells.find((c) => c.row === 1 && c.column === column)!;
-    expect(at(3)).toMatchObject({ truth: 'L 6C X1', read: 'L 6C X1', verdict: 'right' });
-    expect(at(4)).toMatchObject({ truth: '2W X3', read: '2W X2', verdict: 'wrong', readMatches: false });
-    expect(at(5)).toMatchObject({ truth: '2 X2', read: '2 X2', verdict: 'to-check', readMatches: true });
+    expect(at(3)).toMatchObject({ truth: 'L 6C X1', read: 'L 6C X1', verdict: 'exact' });
+    expect(at(4)).toMatchObject({ truth: '2W X3', read: '2W X2', verdict: 'wrong' });
+    // a value to check is scored as any other
+    expect(at(5)).toMatchObject({ truth: '2 X2', read: '2 X2', verdict: 'exact' });
     expect(at(6)).toMatchObject({ truth: '8CK X2', read: null, verdict: 'not-read' });
     // a value the Reader replaced is not part of the box
-    expect(at(7)).toMatchObject({ read: null, verdict: 'not-read' });
-    expect(at(11)).toMatchObject({ truth: '10KL X2 P', read: '10KL X2 P', verdict: 'right' });
-    // read on an empty box: wrong
-    expect(at(14)).toMatchObject({ truth: '', read: '4 X1', verdict: 'wrong' });
-    expect(s.counts).toEqual({ cells: filled + 1, right: 2, wrong: 2, notRead: filled - 4, toCheck: 1, kept: { right: 0, wrong: 0, undecided: filled + 1 } });
+    expect(at(7)).toMatchObject({ read: null, verdict: 'absent' });
+    expect(at(11)).toMatchObject({ truth: '10KL X2 P', read: '10KL X2 P', verdict: 'exact' });
+    // read on an empty box: outside the truth
+    expect(at(14)).toMatchObject({ truth: '', read: '4 X1', verdict: 'outside' });
+    expect(s.counts).toEqual({ cells: filled, exact: 3, partly: 0, wrong: 1, notRead: 1, mustAsk: 0, absent: filled - 5, outside: 1, kept: { right: 0, wrong: 0, undecided: filled + 1 } });
   });
 
   it('scores the codes kept by the decisions', () => {
@@ -65,7 +66,13 @@ describe('score: a draft against the practice charts\' truth', () => {
     const c = compareScores(scoreRun(draft('2W X2'), chart), scoreRun(draft('2W X3'), chart));
     expect(c.sameTruth).toBe(true);
     expect(c.a.wrong - c.b.wrong).toBe(1);
-    expect(c.changed).toEqual([{ page: 1, row: 1, column: 4, truth: '2W X3', a: { read: '2W X2', verdict: 'wrong' }, b: { read: '2W X3', verdict: 'right' } }]);
+    expect(c.changed).toEqual([{ page: 1, row: 1, column: 4, truth: '2W X3', a: { read: '2W X2', verdict: 'wrong' }, b: { read: '2W X3', verdict: 'exact' } }]);
+  });
+
+  it('tells a score of this rule from an older saved one', () => {
+    expect(isScore(scoreRun(draft('2W X3'), chart))).toBe(true);
+    expect(isScore({ truthFile: 'chart-01.png', cells: [], counts: { cells: 1, right: 1, wrong: 0, notRead: 0, toCheck: 0, kept: { right: 0, wrong: 0, undecided: 1 } } })).toBe(false);
+    expect(isScore(null)).toBe(false);
   });
 
   it('normalises codes and refuses a file that is not a truth', () => {
