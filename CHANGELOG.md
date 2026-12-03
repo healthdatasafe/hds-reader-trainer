@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-03
+- Changed: on `hds-lib` 2.108.1 (data-model 4.73.0: a printed day's year from the nearest row with a day, else the first day; never today's), `hds-forms-js` 0.81.0 (a row's pre-filled day says where it comes from) and `hds-reader-ui` 0.8.0 (no row dated by itself, R3 "No day without her act"; the trainer never did).
+
 ## [0.3.4] - 2026-12-02
 - Fixed: on `hds-lib` 2.107.1: a row's pre-filled day from its printed day and month no longer takes today's year when no row above is dated (an older chart was offered this year's days); with no first day given, nothing is pre-filled. Also on `hds-reader-ui` 0.7.1 (a printed date is never dated for her; the trainer never dates rows itself).
 
