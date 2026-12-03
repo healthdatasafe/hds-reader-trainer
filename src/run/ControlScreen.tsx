@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cmcConversation, logger } from 'hds-lib';
 import type { QuestionView } from 'hds-lib';
-import { ChartReview, shownAtOf, suggestedRowDay, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
+import { ChartReview, shownAtOf, suggestedRowDay, useStepChoices, type AnchoredDocumentSource, type ChartSelection, type ChartSelectionInfo, type ConversationActions } from 'hds-forms-js/conversation';
 import { InZone, Picture, PictureSync, ProposedRowDays, RowDays, ToneLegend, Workspace, useZoneWidth } from 'hds-reader-ui/curation';
-import { correctionExport, sha256Hex, useDecisions, useReaderRun, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
+import { ReaderThread, correctionExport, sha256Hex, useDecisions, useReaderRun, type ReaderClient, type ReaderRun, type RunDocument } from 'hds-reader-ui/session';
 import { t, type Language } from '@/texts';
 import { downloadJson } from '@/download';
 import { useHdsModel, type ModelState } from '@/model';
@@ -62,6 +62,9 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
   const [problem, setProblem] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [engineVersion, setEngineVersion] = useState<string | null>(null);
+  const [view, setView] = useState<'chart' | 'chat'>('chart');
+  // her flow choices in the chat view, in memory: a replay reuses the document's id
+  const stepChoices = useStepChoices(null);
   const kbVersion = client.recording?.kbVersion ?? (run.view as { kb?: { version?: string } } | null)?.kb?.version ?? null;
   useEffect(() => {
     let live = true;
@@ -235,8 +238,23 @@ export function ControlScreen ({ run: source, lang, truthCharts, store, onSaved 
     <Picture fallback={pictureUrl != null ? <img src={pictureUrl} alt={label} className='max-h-full w-full object-contain' /> : <p className='text-sm hds-muted'>{t('zone.pdf', { name: label })}</p>} />
   );
 
+  const tab = (v: 'chart' | 'chat') => (
+    <button type='button' role='tab' aria-selected={view === v} className={`rounded-md px-3 py-1 text-sm ${view === v ? 'hds-primary-bg font-medium' : 'border hds-border'}`} onClick={() => setView(v)}>{t(`control.view.${v}`)}</button>
+  );
   const documentZone = (
-    <ReviewZone run={run} model={model} pictureUrl={pictureUrl} mediaType={document.mediaType} selected={selected} onSelect={(info) => { setSelected(info == null ? null : { cycleId: info.cycleId, day: info.day }); if (info != null) setFocusedRow(null); }} lang={lang} />
+    <div className='space-y-2'>
+      <div role='tablist' aria-label={t('control.view.label')} className='flex gap-2'>{tab('chart')}{tab('chat')}</div>
+      {view === 'chart'
+        ? <ReviewZone run={run} model={model} pictureUrl={pictureUrl} mediaType={document.mediaType} selected={selected} onSelect={(info) => { setSelected(info == null ? null : { cycleId: info.cycleId, day: info.day }); if (info != null) setFocusedRow(null); }} lang={lang} />
+        : (
+          <div data-testid='chat-view' className='space-y-2'>
+            <p className='text-xs hds-muted'>{t('control.chatNote')}</p>
+            {model === 'loading' && <p className='text-sm hds-muted'>{t('control.modelLoading')}</p>}
+            {model === 'failed' && <p role='alert' className='text-sm text-red-700'>{t('control.modelFailed')}</p>}
+            {model !== 'loading' && model !== 'failed' && <ReaderThread run={run} contactName={READER_NAME} title={label} source={sourceOf()} stepChoices={stepChoices} locale={lang} />}
+          </div>
+          )}
+    </div>
   );
 
   return (

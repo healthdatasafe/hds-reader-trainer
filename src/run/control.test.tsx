@@ -73,6 +73,18 @@ describe('replay of a bundled synthetic recording', () => {
     expect(screen.getByText('Engine 0.54.1, KB 1.4.0')).toBeInTheDocument();
   });
 
+  it('shows the run as her chat would, in the chat view tab, with the row day she saved', async () => {
+    await startReplay();
+    fireEvent.click(screen.getByRole('tab', { name: 'Chat view' }));
+    const chat = await screen.findByTestId('chat-view');
+    await waitFor(() => expect(chat.querySelector('[data-reader-thread]')).not.toBeNull());
+    expect(screen.queryByTestId('chart-review')).toBeNull();
+    await answerRowDay();
+    await waitFor(() => expect(within(chat).getAllByText(/January 5, 2026/).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('tab', { name: 'Digital chart' }));
+    expect(await screen.findByTestId('chart-review')).toBeInTheDocument();
+  });
+
   it('sends a row-day answer to the replayed session, which dates the row', async () => {
     await startReplay();
     await answerRowDay();

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+- Added: a "Chat view" tab in the document zone, next to the digital chart: the run as her chat with the Reader would show it (hds-reader-ui 0.10.0 `ReaderThread`, plan 148 phase 6). It shares the run, so a decision or a row day taken on either side shows on both. A simulation over the session, said on the tab.
+
 ## [0.3.6] - 2026-12-03
 - Added: under the row days, "Proposed days, to check before saving": each row's pre-filled day with its box cut from the chart and outlined, and one button to save them all (hds-reader-ui 0.9.0 `ProposedRowDays`, data-model 4.73.0 R3). Sent top-down; the first refusal stops the rest. A PDF shows no crop, so its rows are saved one by one.
 
