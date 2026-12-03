@@ -1,6 +1,6 @@
 {
   "name": "hds-reader-trainer",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "description": "Train and test the HDS Reader: load a document, run a read, control the draft, score it against a known truth",

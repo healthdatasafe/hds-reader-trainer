@@ -110,7 +110,7 @@ export const TEXTS = {
   'score.chart': { en: 'Chart of the truth', fr: 'Tableau de la vérité' },
   'score.chooseChart': { en: 'Choose a chart', fr: 'Choisir un tableau' },
   'score.noDraft': { en: 'No draft to score yet.', fr: 'Pas encore de brouillon à noter.' },
-  'score.counts': { en: 'Read: {exact} exact, {partly} partly (right parts), {wrong} wrong, {notRead} not read, {mustAsk} not read (must ask), {absent} absent ({cells} boxes); {outside} read outside the truth.', fr: 'Lecture : {exact} exactes, {partly} partielles (parties justes), {wrong} fausses, {notRead} non lues, {mustAsk} non lues (à demander), {absent} absentes ({cells} cases) ; {outside} lues hors de la vérité.' },
+  'score.counts': { en: 'Read: {exact} exact, {partly} partly (right parts), {wrong} wrong, {notRead} not read, {mustAsk} not read (must ask), {absent} absent ({cells} boxes); {outside} outside the truth.', fr: 'Lecture : {exact} exactes, {partly} partielles (parties justes), {wrong} fausses, {notRead} non lues, {mustAsk} non lues (à demander), {absent} absentes ({cells} cases) ; {outside} hors de la vérité.' },
   'score.keptCounts': { en: 'After the decisions: {right} right, {wrong} wrong, {undecided} undecided.', fr: 'Après les décisions : {right} justes, {wrong} fausses, {undecided} non décidées.' },
   'score.diff': { en: 'Box by box', fr: 'Case par case' },
   'score.col.box': { en: 'Box', fr: 'Case' },

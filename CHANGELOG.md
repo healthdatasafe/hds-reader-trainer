@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-03
+- Fixed: the counts said "read outside the truth"; a box seen but not read counts there too, so they say "outside the truth".
+
 ## [0.5.0] - 2026-12-03
 - Changed: the score is the Reader's own rule now (hds-reader-ui 0.13.0 `hds-reader-ui/score`, checked on HDS3's parity vectors, plan 148 H4): each written box of the truth is exact, partly (right parts), wrong, not read, not read (must ask) or absent, and a box read where the truth has nothing is outside. "To check" is gone: a value the Reader flags is scored like any other (with every value flagged, the old score had no right box at all). A truth file may say `mustAsk` on a day. The score of a run saved before is not shown or compared any more; its recording and decisions stay, and replaying it scores it again.
 
