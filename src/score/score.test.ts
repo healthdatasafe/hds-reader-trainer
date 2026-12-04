@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftView } from 'hds-lib';
-import { practiceTruthCharts } from '@/run/fixtures';
+import practiceTruth from 'hds-reader-ui/fixtures/practice-charts/truth.json';
+import { TEST_CHARTS_TRUTH_NAME, testChartsTruth } from '@/run/fixtures';
 import { compareScores, isScore, normalizeCode, parseTruth, scoreRun, truthFor, TruthFormatError } from '@/score';
 
 const mucus = (code: string, frequency?: string) => ({ itemKey: 'body-vulva-mucus-inspect', type: 'vulva-mucus-inspect/9d-vector', content: { vectors: {}, source: { key: 'creighton', sourceData: code, ...(frequency ? { annotations: { frequency } } : {}) } } });
@@ -21,6 +22,9 @@ const draft = (box4: string) => viewOf([
   value('m11', 11, mucus('10KL', 'X2')), value('p11', 11, PEAK),
   value('m14', 14, mucus('4', 'X1'))
 ]);
+
+// the practice charts stay a code regression test only: they are no reading evidence (D109)
+const practiceTruthCharts = () => parseTruth(practiceTruth);
 
 describe('score: a draft against the practice charts\' truth', () => {
   const charts = practiceTruthCharts();
@@ -79,5 +83,33 @@ describe('score: a draft against the practice charts\' truth', () => {
     expect(normalizeCode('  10kl   x2  p (Peak) ')).toBe('10KL X2 P');
     expect(() => parseTruth({ charts: [] })).toThrow(TruthFormatError);
     expect(() => parseTruth([{ file: 'a.png', rows: [{ row: 1, days: [{ cycleDay: 1 }] }] }])).toThrow(/cycleDay/);
+  });
+});
+
+describe('score: the generated test charts\' truth (set v1, D109)', () => {
+  const charts = testChartsTruth();
+  const chart = truthFor(charts, 'out/creighton-v1/chart-v1-01.jpg')!;
+
+  it('is the bundled default: 20 charts in the H4 form, found by the file name', () => {
+    expect(TEST_CHARTS_TRUTH_NAME).toBe('creighton-v1/vectors-truth.json');
+    expect(charts).toHaveLength(20);
+    expect(chart.rows).toEqual([]);
+    expect(chart.cells!.length).toBeGreaterThan(50);
+    expect(chart.cells![0]).toMatchObject({ row: 0, column: 1 });
+  });
+
+  it('scores row 1 of the truth as row 1 of the read, and shows the truth\'s parts as written', () => {
+    const c = parseTruth({ charts: [{ file: 'c.jpg', truth: { cells: [{ row: 0, column: 3, bleeding: ['L'], code: '6C', frequency: 'X1' }, { row: 0, column: 11, code: '10KL', frequency: 'X2', peak: true }, { row: 0, column: 4, code: '2W', frequency: 'X3', mustAsk: ['corrected'] }] } }] })[0];
+    const s = scoreRun(draft('2W X2'), c);
+    const at = (column: number) => s.cells.find((x) => x.row === 1 && x.column === column)!;
+    expect(at(3)).toMatchObject({ truth: 'L 6C X1', read: 'L 6C X1', verdict: 'exact' });
+    expect(at(11)).toMatchObject({ truth: '10KL X2 P', verdict: 'exact' });
+    expect(at(4)).toMatchObject({ truth: '2W X3', verdict: 'wrong' });
+    expect(at(5).verdict).toBe('outside');
+  });
+
+  it('refuses a set chart without its cells', () => {
+    expect(() => parseTruth({ charts: [{ file: 'c.jpg' }] })).toThrow(TruthFormatError);
+    expect(() => parseTruth({ charts: [{ file: 'c.jpg', truth: { cells: [{ column: 1 }] } }] })).toThrow(TruthFormatError);
   });
 });

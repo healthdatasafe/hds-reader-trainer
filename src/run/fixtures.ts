@@ -2,15 +2,15 @@ import { isRecording, type Recording } from 'hds-reader-ui/session';
 import chartRowDate from 'hds-reader-ui/fixtures/session/chart-row-date.json';
 import chartBusyError from 'hds-reader-ui/fixtures/session/chart-busy-error.json';
 import liveCreighton0003 from 'hds-reader-ui/fixtures/session/live-s-creighton-0003.json';
-import practiceTruth from 'hds-reader-ui/fixtures/practice-charts/truth.json';
+import testChartsTruthJson from '@/fixtures/creighton-v1/vectors-truth.json';
 import syntheticChartUrl from 'hds-reader-ui/fixtures/synthetic-chart.png?url';
 import creighton0003Url from 'hds-reader-ui/fixtures/reader-charts/s-creighton-0003-handwritten.png?url';
 import { parseTruth, type TruthChart } from '@/score';
 
 /**
  * What the trainer bundles from hds-reader-ui's fixtures: the synthetic session recordings, each a replay preset with the
- * synthetic picture it was read from (the live one) or shown with (the hand-written ones), the 20 synthetic practice
- * charts' truth.
+ * synthetic picture it was read from (the live one) or shown with (the hand-written ones, UI replays: not reading
+ * evidence, D109). And the truth of hds-reader-bench's generated test-chart set v1 (plan 128 D109).
  */
 
 /** The synthetic picture (a made-up coloured grid, no codes). */
@@ -43,10 +43,10 @@ export function fixturePicture (name: FixtureRecording): string {
   return PRESETS[name].pictureUrl;
 }
 
-/** The practice charts' truth (`fixtures/practice-charts/truth.json`). */
-export const PRACTICE_TRUTH_NAME = 'practice-charts/truth.json';
-export function practiceTruthCharts (): TruthChart[] {
-  return parseTruth(practiceTruth);
+/** The truth of the generated test charts, set v1 (`chart-v1-01.jpg` to `chart-v1-20.jpg`): the default. */
+export const TEST_CHARTS_TRUTH_NAME = 'creighton-v1/vectors-truth.json';
+export function testChartsTruth (): TruthChart[] {
+  return parseTruth(testChartsTruthJson);
 }
 
 /** Bytes sent in a replay when no document is picked: the replay never reads them. */

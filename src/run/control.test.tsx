@@ -224,7 +224,7 @@ describe('live: the recording', () => {
     render(<App hostname='reader-trainer.backloop.dev' store={memoryRunStore()} />);
     fireEvent.change(screen.getByLabelText('App key'), { target: { value: KEY } });
     const bytes = new TextEncoder().encode('SYNTHETIC-CHART-BYTES-FOR-A-TEST');
-    fireEvent.change(screen.getByLabelText('Choose a file (PNG, JPEG or PDF)'), { target: { files: [new File([bytes], 'chart-01.png', { type: 'image/png' })] } });
+    fireEvent.change(screen.getByLabelText('Choose a file (PNG, JPEG or PDF)'), { target: { files: [new File([bytes], 'chart-v1-01.jpg', { type: 'image/jpeg' })] } });
     fireEvent.click(await screen.findByRole('button', { name: 'Start the read' }));
     await waitFor(() => expect(screen.getByTestId('run-phase')).toHaveTextContent('Status: awaiting-answers.'));
     // the key went to the Reader, in the header only
@@ -242,11 +242,11 @@ describe('live: the recording', () => {
     const rec = JSON.parse(text);
     expect(rec.format).toBe('hds-reader-recording/1');
     expect(rec.entries.map((e: any) => `${e.method} ${e.path}`)).toEqual(['POST /sessions', 'POST /sessions/:session/documents', 'POST /sessions/:session/documents/:document/read']);
-    expect(rec.entries[1].document).toMatchObject({ mediaType: 'image/png', size: bytes.byteLength });
+    expect(rec.entries[1].document).toMatchObject({ mediaType: 'image/jpeg', size: bytes.byteLength });
     // `training` is never sent
     expect(JSON.stringify(rec.entries[0].requestJson)).not.toContain('training');
 
-    // the score against the practice truth, by the document's name
+    // the score against the test charts' truth (the default), by the document's name
     expect(screen.getByTestId('score-counts')).toHaveTextContent(/Read: \d+ exact/);
     await act(async () => {});
   });

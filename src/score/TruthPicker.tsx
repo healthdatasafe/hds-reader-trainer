@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { t } from '@/texts';
 import { readText } from '@/download';
-import { PRACTICE_TRUTH_NAME, practiceTruthCharts } from '@/run/fixtures';
+import { TEST_CHARTS_TRUTH_NAME, testChartsTruth } from '@/run/fixtures';
 import { parseTruth, type TruthChart } from './truth';
 
 export interface LoadedTruth { name: string; charts: TruthChart[] }
@@ -27,7 +27,7 @@ export function TruthPicker ({ truth, onTruth }: { truth: LoadedTruth | null; on
   return (
     <div className='space-y-2'>
       <div className='flex flex-wrap items-center gap-2'>
-        <button type='button' className='rounded-md border hds-border px-2 py-1 text-xs' onClick={() => { setError(null); onTruth({ name: PRACTICE_TRUTH_NAME, charts: practiceTruthCharts() }); }}>{t('score.truthBundled')}</button>
+        <button type='button' className='rounded-md border hds-border px-2 py-1 text-xs' onClick={() => { setError(null); onTruth({ name: TEST_CHARTS_TRUTH_NAME, charts: testChartsTruth() }); }}>{t('score.truthBundled')}</button>
       </div>
       <label htmlFor={`${id}-file`} className='block text-sm font-medium'>{t('score.truthPick')}</label>
       <input id={`${id}-file`} ref={inputRef} type='file' accept='application/json,.json' className='block w-full text-sm' onChange={(e) => { void onPick(e.target.files?.[0]); }} />

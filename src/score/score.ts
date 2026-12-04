@@ -1,5 +1,5 @@
 import type { DraftView } from 'hds-lib';
-import { boxesOf, cellOfBox, eventOf, notationOfValues, partsOfNotation, sameParts, scoreChart, truthCellsOf, type DraftBox, type DraftPart, type Verdict as RuleVerdict } from 'hds-reader-ui/score';
+import { boxesOf, cellOfBox, eventOf, notationOfValues, partsOfNotation, sameParts, scoreChart, truthCellsOf, type DraftBox, type DraftPart, type ScoreParts, type Verdict as RuleVerdict } from 'hds-reader-ui/score';
 import type { ValueDecision } from 'hds-reader-ui/session';
 import type { TruthChart } from './truth';
 
@@ -83,13 +83,19 @@ function keptOf (parts: readonly DraftPart[], by: Map<string, ValueDecision>): {
   return { decided: true, kept: codeOf(events) };
 }
 
+/** A truth cell's parts as written on a chart: bleeding, code, frequency, `P` for the peak. */
+const textOfParts = (c: ScoreParts): string => [...(c.bleeding ?? []), c.code, c.frequency, c.peak === true ? 'P' : undefined].filter((x) => x != null && x !== '').join(' ');
+
 /** A read's draft and decisions scored against a truth chart. */
 export function scoreRun (view: DraftView | null | undefined, truth: TruthChart, decisions: readonly ValueDecision[] = []): ChartScore {
   const boxes = boxesOf(view);
   const by = new Map(decisions.map((d) => [d.candidateId, d]));
   const at = new Map(boxes.map((b) => [keyOf(1, b.row, b.column), b]));
-  const raw = new Map(truth.rows.flatMap((r) => r.days.map((d) => [keyOf(1, r.row, d.cycleDay), normalizeCode(d.raw)] as const)));
-  const truthCells = truthCellsOf(truth);
+  const truthCells = truth.cells ?? truthCellsOf(truth);
+  // the truth as shown: as written (the list form), else its parts in the chart's order
+  const raw = truth.cells != null
+    ? new Map(truth.cells.map((c) => [keyOf(1, c.row + 1, c.column), normalizeCode(textOfParts(c))] as const))
+    : new Map(truth.rows.flatMap((r) => r.days.map((d) => [keyOf(1, r.row, d.cycleDay), normalizeCode(d.raw)] as const)));
   const scored = scoreChart({ cells: boxes.map(cellOfBox) }, { cells: truthCells });
 
   const cellAt = (row: number, column: number, verdict: Verdict): CellScore => {

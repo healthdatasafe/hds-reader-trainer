@@ -52,8 +52,8 @@ export const TEXTS = {
   'setup.replay.none': { en: 'Choose a recording to replay.', fr: 'Choisissez un enregistrement à rejouer.' },
   'setup.replay.picture': { en: 'Without a picked document, the preset’s synthetic picture is shown.', fr: 'Sans document choisi, l’image synthétique du préréglage est affichée.' },
   'fixture.live-s-creighton-0003': { en: 'Live — synthetic handwritten chart (engine 0.55.1)', fr: 'Direct — tableau manuscrit synthétique (moteur 0.55.1)' },
-  'fixture.chart-row-date': { en: 'Hand-written — chart read, a row’s day asked then answered', fr: 'Écrit à la main — tableau lu, le jour d’une ligne demandé puis répondu' },
-  'fixture.chart-busy-error': { en: 'Hand-written — read refused “busy”, then failing', fr: 'Écrit à la main — lecture refusée « occupé », puis en échec' },
+  'fixture.chart-row-date': { en: 'UI replay, made up (not a read) — a row’s day asked then answered', fr: 'Rejeu d’interface, inventé (pas une lecture) — le jour d’une ligne demandé puis répondu' },
+  'fixture.chart-busy-error': { en: 'UI replay, made up (not a read) — read refused “busy”, then failing', fr: 'Rejeu d’interface, inventé (pas une lecture) — lecture refusée « occupé », puis en échec' },
 
   'control.start': { en: 'Start the read', fr: 'Lancer la lecture' },
   'control.retry': { en: 'Try again', fr: 'Réessayer' },
@@ -102,7 +102,7 @@ export const TEXTS = {
   'control.localOnly': { en: 'A run of a picked document stays on this device: never commit real runs.', fr: 'Une lecture d’un document choisi reste sur cet appareil : ne jamais committer de vraies lectures.' },
 
   'score.title': { en: 'Score against a truth', fr: 'Score face à une vérité' },
-  'score.truthBundled': { en: 'Use the practice charts’ truth', fr: 'Utiliser la vérité des tableaux d’exercice' },
+  'score.truthBundled': { en: 'Use the test charts’ truth (set v1)', fr: 'Utiliser la vérité des tableaux de test (série v1)' },
   'score.truthPick': { en: 'Or a truth file (same format)', fr: 'Ou un fichier de vérité (même format)' },
   'score.truthLoaded': { en: 'Truth: {name} ({n} charts)', fr: 'Vérité : {name} ({n} tableaux)' },
   'score.truthInvalid': { en: 'Not a truth file: {reason}', fr: 'Pas un fichier de vérité : {reason}' },

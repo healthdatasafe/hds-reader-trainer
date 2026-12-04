@@ -33,8 +33,10 @@ synthetic recordings may become fixtures.
    | Preset | Recording | Picture |
    |---|---|---|
    | Live — synthetic handwritten chart (engine 0.55.1) | `live-s-creighton-0003.json`: a live read on the demo Reader, KB 0.21.0, about 90 boxes, an `is-this-yours` and three rows' days asked | `s-creighton-0003-handwritten.png`, the picture it read |
-   | Hand-written — a row's day asked then answered | `chart-row-date.json` (invented) | `synthetic-chart.png` |
-   | Hand-written — refused `busy`, then failing | `chart-busy-error.json` (invented) | `synthetic-chart.png` |
+   | UI replay, made up — a row's day asked then answered | `chart-row-date.json` (invented, no read) | `synthetic-chart.png` |
+   | UI replay, made up — refused `busy`, then failing | `chart-busy-error.json` (invented, no read) | `synthetic-chart.png` |
+
+   The two UI replays exercise the screens only: they are no evidence of what the Reader reads (plan 128 D109).
 3. **Start the read**. The real hds-lib session client runs against the recording (202 → poll → answer), so the screen
    behaves as live. A request the recording did not make stops the replay with an error.
 
@@ -42,7 +44,8 @@ synthetic recordings may become fixtures.
 
 1. Settings → endpoint (`https://demo-reader-s.datasafe.dev`, or **Dev proxy (/reader)** on the dev server), paste the
    **app key** (held in memory), Mode → **Live**.
-2. Document → pick a synthetic chart (e.g. `hds-reader-ui`'s `fixtures/practice-charts/chart-01.png`) or a D38 table.
+2. Document → pick a generated test chart (hds-reader-bench's set v1, `chart-v1-01.jpg` to `chart-v1-20.jpg`) or a D38
+   table. Only those, and real charts, are evidence of what the Reader reads (plan 128 D109); the old practice charts are not.
 3. Run → keep **Record this run** to be able to download the recording (never the key, never the bytes).
 4. **Start the read**. When the Reader says it would not read a chart now (its limit, or a pause), the reason takes the
    button's place, and nothing is sent; it comes back by itself. `busy` (another read runs) shows as its own state with **Try again**; **End the session** deletes
@@ -70,8 +73,9 @@ synthetic recordings may become fixtures.
 
 ### Score
 
-- The practice charts' truth (`hds-reader-ui/fixtures/practice-charts/truth.json`) is loaded by default; a truth file
-  in the same format can be picked. The chart is found by the document's file name, or chosen.
+- The truth of the generated test charts, set v1 (`src/fixtures/creighton-v1/vectors-truth.json`, hds-reader-bench's
+  `vectors-truth.json`, H4 form), is loaded by default; a truth file in the same form, or in the practice charts' list form, can be
+  picked. The chart is found by the document's file name, or chosen.
 - Per written box of the truth: **exact / partly (right parts) / wrong / not read / not read (must ask) / absent**; a box
   read, or seen but not read, where the truth has nothing is **outside**. And the code kept by the decisions (right / wrong / undecided).
 - **Saved runs**: pick A and B to compare two runs (counts and the boxes that changed); export all or import as JSON.

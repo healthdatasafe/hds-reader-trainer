@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+- Changed (plan 128 D109: only generated test charts and real charts are reading evidence): the default truth is hds-reader-bench's test-chart set v1 (`vectors-truth.json`, 20 charts `chart-v1-01.jpg` to `-20.jpg`, bundled); a truth file in that form can be picked, the practice charts' list form still too. The two hand-written replay presets are labelled "UI replay, made up (not a read)"; the live 0003 preset stays.
+
 ## [0.7.1] - 2026-12-04
 - Fixed: a row's first box reads "Row 1 day:", not "Row 1, day of box 1:" (hds-reader-ui 0.14.1).
 

@@ -9,7 +9,7 @@ import { DocumentIntake } from '@/intake/DocumentIntake';
 import { releaseDocument, type IntakeDocument } from '@/intake/intakeDocument';
 import { ControlScreen, type RunSource } from '@/run/ControlScreen';
 import { RunSetup, type ReplayChoice } from '@/run/RunSetup';
-import { PRACTICE_TRUTH_NAME, REPLAY_PLACEHOLDER, SYNTHETIC_PICTURE_URL, fixturePicture, fixtureRecording, practiceTruthCharts } from '@/run/fixtures';
+import { TEST_CHARTS_TRUTH_NAME, REPLAY_PLACEHOLDER, SYNTHETIC_PICTURE_URL, fixturePicture, fixtureRecording, testChartsTruth } from '@/run/fixtures';
 import { TruthPicker, type LoadedTruth } from '@/score/TruthPicker';
 import { SavedRuns } from '@/runs/SavedRuns';
 import { openRunStore, type RunStore } from '@/runs/runStore';
@@ -33,7 +33,7 @@ export function App ({ hostname, store: givenStore }: { hostname?: string; store
   const current = useRef<IntakeDocument | null>(null);
   const [record, setRecord] = useState(true);
   const [replay, setReplay] = useState<ReplayChoice | null>({ kind: 'fixture', name: 'chart-row-date' });
-  const [truth, setTruth] = useState<LoadedTruth | null>(() => ({ name: PRACTICE_TRUTH_NAME, charts: practiceTruthCharts() }));
+  const [truth, setTruth] = useState<LoadedTruth | null>(() => ({ name: TEST_CHARTS_TRUTH_NAME, charts: testChartsTruth() }));
   const [store] = useState<RunStore>(() => givenStore ?? openRunStore());
   const [runsVersion, setRunsVersion] = useState(0);
 
