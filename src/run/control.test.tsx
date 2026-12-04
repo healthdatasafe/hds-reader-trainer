@@ -54,7 +54,7 @@ async function startReplay () {
 }
 
 async function answerRowDay () {
-  fireEvent.change(screen.getByLabelText(/^Row 1, day of box \d+:$/), { target: { value: '2026-01-05' } });
+  fireEvent.change(screen.getByLabelText(/^Row 1( day|, day of box \d+):$/), { target: { value: '2026-01-05' } });
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
   await waitFor(() => expect(screen.getByTestId('run-phase')).toHaveTextContent('Status: read.'));
 }
@@ -89,7 +89,7 @@ describe('replay of a bundled synthetic recording', () => {
     await startReplay();
     await answerRowDay();
     // the session's new draft: values dated, the row answered (no question left open)
-    expect(screen.queryByLabelText(/^Row 1, day of box \d+:$/)).toBeNull();
+    expect(screen.queryByLabelText(/^Row 1( day|, day of box \d+):$/)).toBeNull();
     expect(screen.getAllByText(/January 5, 2026/).length).toBeGreaterThan(0);
     // dated, the boxes read are clickable on the picture, and a click selects the day in the chart
     const onPicture = screen.getAllByRole('button', { name: /^Row 1, box \d/ });

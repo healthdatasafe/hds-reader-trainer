@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-04
+- Fixed: a row's first box reads "Row 1 day:", not "Row 1, day of box 1:" (hds-reader-ui 0.14.1).
+
 ## [0.7.0] - 2026-12-03
 - Added: "Label pictures" (`#label`, plan 149 decision 7): one local picture at a time, one answer ("whole, flat, legible chart of this form": yes, or no with the reason), by labeller A or B. Pictures are only shown, never sent or saved, and their names neither shown nor kept; the export holds counts and, per picture, its SHA-256, its size, the answer and the reason code. An export can be loaded again to carry on.
 - Changed: on hds-lib 2.115.1 and hds-forms-js 0.85.0.
